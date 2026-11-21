@@ -42,7 +42,7 @@ export default function LoginForm() {
 
   return (
     <div className="auth-card">
-      <a href="/" aria-label="SPOTY home" className="auth-brand"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY, Sales Person of the Year" width={190} height={54} /></a>
+      <a href="/" aria-label="SPOTY home" className="auth-brand"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY, Sales Person of the Year" width={254} height={72} /></a>
       {stage === 'email' ? (
         <form onSubmit={sendCode} className="stack" style={{ marginTop: 22 }}>
           <div>

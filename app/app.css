@@ -134,8 +134,8 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: ver
 .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(120% 70% at 50% 0%, #17375C 0%, var(--navy) 60%, #0A1C30 100%); position: relative; overflow: hidden; }
 .auth-wrap::before { content: ""; position: absolute; width: 700px; height: 840px; left: 50%; top: -200px; transform: translateX(-50%) rotate(-8deg); background: url(/assets/spoty-mark.svg) center / contain no-repeat; opacity: 0.06; }
 .auth-card { position: relative; width: 100%; max-width: 440px; background: #fff; border-radius: 16px; border-top: 4px solid var(--gold); padding: 0 28px 32px; box-shadow: 0 30px 60px rgba(0,0,0,0.35); overflow: hidden; }
-.auth-brand { display: flex; justify-content: center; align-items: center; margin: 0 -28px; padding: 24px 28px; background: linear-gradient(180deg, #1C4370 0%, var(--navy) 100%); border-bottom: 2px solid var(--gold); }
-.auth-brand img { display: block; height: 54px; width: auto; }
+.auth-brand { display: flex; justify-content: center; align-items: center; margin: 0 -28px; padding: 26px 28px; background: linear-gradient(180deg, #1C4370 0%, var(--navy) 100%); border-bottom: 2px solid var(--gold); }
+.auth-brand img { display: block; height: 72px; width: auto; }
 .auth-card > .stack:first-child, .auth-card.stack { padding-top: 32px; }
 .auth-card h1 { font-size: 26px; font-weight: 800; }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 22px; }
