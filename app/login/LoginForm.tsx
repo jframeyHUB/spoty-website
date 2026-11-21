@@ -48,7 +48,7 @@ export default function LoginForm() {
           <div>
             <p className="eyebrow">Sales Person of the Year 2027</p>
             <h1 style={{ marginTop: 6 }}>Sell me this vote.</h1>
-            <p className="muted" style={{ marginTop: 6 }}>Join free or sign in. We'll email you a sign-in code, so there's no password to remember.</p>
+            <p className="muted" style={{ marginTop: 6 }}>Join free or sign in. We'll email you a 6-digit code, so there's no password to remember.</p>
           </div>
           <label className="f">Work or personal email
             <input className="input" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" autoFocus />
@@ -65,9 +65,9 @@ export default function LoginForm() {
           <div>
             <p className="eyebrow">Check your inbox</p>
             <h1 style={{ marginTop: 6 }}>Enter your code</h1>
-            <p className="muted" style={{ marginTop: 6 }}>We sent a code to <b>{email}</b>. It can take a minute, so check your spam folder too.</p>
+            <p className="muted" style={{ marginTop: 6 }}>We sent a 6-digit code to <b>{email}</b>. It can take a minute, so check your spam folder too.</p>
           </div>
-          <input className="input code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="Code" autoFocus aria-label="Sign-in code" />
+          <input className="input code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" autoFocus aria-label="6-digit code" />
           {error ? <p className="alert alert-err" role="alert">{error}</p> : null}
           <button className="btn btn-gold btn-block" disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button>
           <div className="row spread small">
