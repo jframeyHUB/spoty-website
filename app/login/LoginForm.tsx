@@ -1,10 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 
 export default function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
   const next = params.get('next') || '/leaderboard';
   const [email, setEmail] = useState('');
@@ -30,14 +29,18 @@ export default function LoginForm() {
     e.preventDefault();
     setError('');
     const token = code.replace(/\D/g, '');
-    if (token.length < 6 || token.length > 8) return setError('Enter the code from your email.');
+    if (token.length < 6 || token.length > 8) return setError('Enter the 6-digit code from your email.');
     setBusy(true);
-    const supabase = supabaseBrowser();
-    const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: 'email' });
-    if (error || !data.user) { setBusy(false); return setError('That code is wrong or has expired. Check the latest email, or send a new code.'); }
-    const { data: profile } = await supabase.from('profiles').select('id').eq('id', data.user.id).maybeSingle();
-    router.replace(profile ? next : `/onboarding${next !== '/leaderboard' ? `?next=${encodeURIComponent(next)}` : ''}`);
-    router.refresh();
+    try {
+      const res = await fetch('/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, token, next }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) { setBusy(false); return setError(data.error || 'Something went wrong. Please try again.'); }
+      // Full page load so every page sees the new sign-in straight away.
+      window.location.assign(data.to);
+    } catch {
+      setBusy(false);
+      setError('Something went wrong. Please check your connection and try again.');
+    }
   }
 
   return (
