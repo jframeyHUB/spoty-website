@@ -44,11 +44,15 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
     return `/leaderboard?${p.toString()}`;
   };
 
+  // Heading = which board; award line = the honour these members are contending for.
   const title = tab === 'national'
-    ? `${country ? countryName(country) : 'Your country'}: race for President`
+    ? (country ? countryName(country) : 'Your country')
     : tab === 'age'
-      ? view === 'youngest' ? 'Youngest in the World' : view === 'oldest' ? 'Oldest in the World' : `Age ${age}: race for Prime Closer`
-      : country ? `${countryName(country)} on the world stage` : 'The world: race for The Wolf';
+      ? view === 'youngest' ? 'Youngest in the World' : view === 'oldest' ? 'Oldest in the World' : `Age ${age}`
+      : country ? `${countryName(country)} on the world stage` : 'The world';
+  const award = tab === 'national' ? 'President'
+    : tab === 'age' ? (view === 'most' ? 'Prime Closer' : view === 'youngest' ? 'Youngest in the World' : 'Oldest in the World')
+    : country ? null : 'The Wolf';
 
   return (
     <Shell profile={profile}>
@@ -94,7 +98,10 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             </div>
           )}
           <div className="card-head" style={{ borderBottom: '1px solid var(--line)' }}>
-            <h1 id="lb-title" style={{ fontSize: 18 }}>{title}</h1>
+            <div>
+              <h1 id="lb-title" style={{ fontSize: 18 }}>{title}</h1>
+              {award && award !== title ? <p className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>In contention for <span className="display" style={{ fontSize: 15 }}>{award}</span></p> : null}
+            </div>
             <span className="soft small">Top 10</span>
           </div>
           {error ? <p className="empty">The leaderboard couldn't load. Please refresh.</p>
@@ -121,7 +128,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             <div className="card card-pad stack" style={{ gap: 8 }}>
               <p className="eyebrow">Your place</p>
               <div className="big-number">{ordinal(Number(me.rank))}</div>
-              <p className="muted small">{Number(me.votes)} vote{Number(me.votes) === 1 ? '' : 's'} · {title.split(':')[0]}</p>
+              <p className="muted small">{Number(me.votes)} vote{Number(me.votes) === 1 ? '' : 's'} · {title}</p>
               <Link href="/get-votes" className="btn btn-gold btn-block" style={{ marginTop: 6 }}>Get more votes</Link>
             </div>
           ) : null}

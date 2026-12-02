@@ -173,3 +173,19 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 
 .share-box { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 14px; }
 .share-box code { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--navy); font-weight: 600; font-family: var(--sans); }
+
+/* Photo editor */
+.pe-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(10,28,48,0.72); display: grid; place-items: center; padding: 16px; }
+.pe-card { width: 100%; max-width: 460px; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.4); max-height: calc(100vh - 32px); overflow-y: auto; }
+.pe-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.pe-head h2 { font-size: 18px; }
+.pe-stage { background: #1B1F24; padding: 20px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pe-stage .soft { color: #C3CCD8; }
+.pe-frame { position: relative; overflow: hidden; border-radius: 4px; }
+.pe-frame canvas { display: block; }
+.pe-mask { position: absolute; inset: 0; pointer-events: none; border-radius: 50%; box-shadow: 0 0 0 999px rgba(27,31,36,0.62); outline: 2px solid rgba(255,255,255,0.9); outline-offset: -2px; }
+.pe-controls { padding: 16px 18px 6px; display: flex; flex-direction: column; gap: 12px; }
+.pe-slider { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+.pe-slider input { width: 100%; accent-color: var(--navy); }
+.pe-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); margin-top: 10px; }
+.pe-card .alert { margin: 0 18px; }

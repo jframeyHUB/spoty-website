@@ -6,6 +6,7 @@ import { COUNTRIES, countryName } from '@/lib/countries';
 import { PROFESSIONS } from '@/lib/professions';
 import { slugify, friendlyError, ageFrom, SITE } from '@/lib/util';
 import Avatar from './Avatar';
+import PhotoEditor from './PhotoEditor';
 
 export type ProfileDraft = {
   first_name: string; last_name: string; handle: string; pronouns: string; country: string; area: string; job_title: string;
@@ -28,6 +29,7 @@ export default function ProfileForm({ userId, initial, mode, next = '/leaderboar
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [editing, setEditing] = useState<File | string | null>(null);
   const [error, setError] = useState('');
   const [handleTouched, setHandleTouched] = useState(mode === 'edit');
   const [handleOk, setHandleOk] = useState<boolean | null>(null);
@@ -47,17 +49,23 @@ export default function ProfileForm({ userId, initial, mode, next = '/leaderboar
     return () => clearTimeout(t);
   }, [d.handle, supabase]);
 
-  async function pickPhoto(file: File | undefined) {
+  // Choosing a file opens the editor; saving the editor uploads the cropped photo.
+  function pickPhoto(file: File | undefined) {
     if (!file) return;
     setError('');
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setError('Please choose a JPG, PNG or WebP photo.');
+    if (file.size > 20 * 1024 * 1024) return setError('That photo is over 20 MB. Please choose a smaller one.');
+    setEditing(file);
+  }
+
+  async function uploadPhoto(blob: Blob) {
     setUploading(true);
     try {
-      const blob = await squareJpeg(file, 512);
       const path = `${userId}/avatar-${Date.now()}.jpg`;
       const { error } = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
       if (error) throw error;
       set('photo_url', supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl);
+      setEditing(null);
     } catch {
       setError("We couldn't upload that photo. Please try another.");
     }
@@ -165,12 +173,14 @@ export default function ProfileForm({ userId, initial, mode, next = '/leaderboar
         <div className="stack" style={{ gap: 6 }}>
           <label className="btn btn-line btn-sm" style={{ width: 'fit-content' }}>
             {uploading ? 'Uploading…' : d.photo_url ? 'Change photo' : 'Add a photo'}
-            <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
+          {d.photo_url ? <button type="button" className="btn btn-ghost btn-sm" style={{ width: 'fit-content', padding: 0 }} onClick={() => setEditing(d.photo_url)}>Edit photo</button> : null}
           {d.photo_url ? <button type="button" className="btn btn-ghost btn-sm" style={{ width: 'fit-content', padding: 0 }} onClick={() => set('photo_url', null)}>Remove photo</button> : null}
           <span className="soft small">A clear headshot works best.</span>
         </div>
       </div>
+      {editing ? <PhotoEditor src={editing} onCancel={() => setEditing(null)} onSave={uploadPhoto} /> : null}
       <label className="f">Bio <span className="hint">Optional. Why should people vote for you?</span>
         <textarea className="input" value={d.bio} maxLength={200} onChange={(e) => set('bio', e.target.value)} placeholder="e.g. 12 years in SaaS sales. I never miss a follow-up." />
         <span className="count">{d.bio.length}/200</span>
@@ -231,14 +241,4 @@ export default function ProfileForm({ userId, initial, mode, next = '/leaderboar
       </div>
     </div>
   );
-}
-
-// Centre-crop to a square and shrink, so uploads are small and consistent.
-async function squareJpeg(file: File, size: number): Promise<Blob> {
-  const img = await createImageBitmap(file);
-  const side = Math.min(img.width, img.height);
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  canvas.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', 0.88));
 }
