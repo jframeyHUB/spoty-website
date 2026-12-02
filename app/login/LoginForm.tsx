@@ -21,7 +21,13 @@ export default function LoginForm() {
     setBusy(true);
     const { error } = await supabaseBrowser().auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
     setBusy(false);
-    if (error) return setError(error.message.includes('rate') ? 'Too many attempts. Please wait a minute and try again.' : "We couldn't send your code. Please try again.");
+    if (error) {
+      console.error('Send code error', error.status, error.message);
+      const wait = error.message.match(/after (d+) seconds?/);
+      if (wait) return setError(`For security, you can ask for a new code once a minute. Please wait ${wait[1]} seconds, then try again. Your last code still works.`);
+      if (/rate|too many/i.test(error.message)) return setError('Too many codes requested. Please wait a few minutes, or use the code we already sent.');
+      return setError("We couldn't send your code. Please try again in a minute.");
+    }
     setStage('code');
   }
 
@@ -68,7 +74,7 @@ export default function LoginForm() {
           <div>
             <p className="eyebrow">Check your inbox</p>
             <h1 style={{ marginTop: 6 }}>Enter your code</h1>
-            <p className="muted" style={{ marginTop: 6 }}>We sent a 6-digit code to <b>{email}</b>. It can take a minute, so check your spam folder too.</p>
+            <p className="muted" style={{ marginTop: 6 }}>We sent a 6-digit code to <b>{email}</b>. It can take a minute, so check your spam folder too. Use the code from the newest email: each new code replaces the last one.</p>
           </div>
           <input className="input code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" autoFocus aria-label="6-digit code" />
           {error ? <p className="alert alert-err" role="alert">{error}</p> : null}

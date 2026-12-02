@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.verifyOtp({ email: cleanEmail, token: cleanToken, type: 'email' });
   if (error || !data.user) {
+    console.error('Verify code error', error?.status, error?.message);
     return NextResponse.json({ ok: false, error: 'That code is wrong or has expired. Check the latest email, or send a new code.' }, { status: 400 });
   }
 
