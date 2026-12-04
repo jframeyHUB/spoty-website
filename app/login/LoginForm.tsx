@@ -68,6 +68,9 @@ export default function LoginForm() {
           </label>
           {error ? <p className="alert alert-err" role="alert">{error}</p> : null}
           <button className="btn btn-gold btn-block" disabled={busy}>{busy ? 'Sending…' : 'Email me a code'}</button>
+          <p className="soft small" style={{ textAlign: 'center', borderTop: '1px solid var(--line)', paddingTop: 14 }}>
+            <b style={{ color: 'var(--ink)' }}>Already have an account?</b> Enter the same email and we'll sign you straight in.
+          </p>
         </form>
       ) : (
         <form onSubmit={verify} className="stack" style={{ marginTop: 22 }}>

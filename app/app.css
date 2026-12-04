@@ -189,3 +189,21 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .pe-slider input { width: 100%; accent-color: var(--navy); }
 .pe-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); margin-top: 10px; }
 .pe-card .alert { margin: 0 18px; }
+
+/* Floating "+1 vote" background on the sign-in page */
+.fv { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.auth-card { z-index: 1; }
+.fv-item { position: absolute; bottom: -80px; transform: translateY(0) scale(var(--s)); animation: fv-rise linear infinite; will-change: transform, opacity; }
+.fv-tag { font-weight: 800; font-size: 18px; letter-spacing: 0.02em; color: var(--gold-light); padding: 6px 12px; border: 1px solid rgba(244,213,138,0.35); border-radius: 999px; background: rgba(201,151,28,0.10); white-space: nowrap; }
+.fv-mark img { display: block; width: 44px; height: auto; }
+@keyframes fv-rise {
+  0%   { transform: translate(0, 0) scale(var(--s)); opacity: 0; }
+  10%  { opacity: 0.55; }
+  50%  { transform: translate(18px, -55vh) scale(var(--s)); }
+  85%  { opacity: 0.4; }
+  100% { transform: translate(-12px, -115vh) scale(var(--s)); opacity: 0; }
+}
+@media (max-width: 600px) { .fv-tag { font-size: 15px; } .fv-mark img { width: 34px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fv-item { animation: none; opacity: 0.25; bottom: auto; top: calc(var(--s) * 40%); }
+}
