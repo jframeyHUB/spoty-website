@@ -35,5 +35,6 @@ for (const [name, svg] of Object.entries(VARIANTS)) {
   // Preview of how it looks once Instagram crops it to a circle.
   const preview = svg.replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080"><clipPath id="c"><circle cx="540" cy="540" r="540"/></clipPath><rect width="1080" height="1080" fill="#ffffff"/><g clip-path="url(#c)">').replace(/<\/svg>$/, '</g></svg>');
   fs.writeFileSync(path.join(out, `${name}-circle-preview.png`), new Resvg(preview, { fitTo: { mode: 'width', value: 540 }, font: { fontFiles: FONTS, loadSystemFonts: false } }).render().asPng());
+  if (name === 'instagram-profile') fs.writeFileSync(path.join(out, 'spoty-logo-300.png'), new Resvg(svg, { fitTo: { mode: 'width', value: 300 }, font: { fontFiles: FONTS, loadSystemFonts: false } }).render().asPng());
   console.log('wrote', name);
 }
