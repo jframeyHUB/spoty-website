@@ -7,7 +7,7 @@ const MEMBERS_ONLY = ['/onboarding', '/get-votes', '/notifications', '/profile',
 // Until launch, the live site (spoty.club) only shows the homepage, waitlist and invite pages.
 // The app is open on preview links and locally, and on spoty.club once APP_OPEN=true is set in Vercel.
 const APP_OPEN = process.env.APP_OPEN === 'true' || process.env.VERCEL_ENV !== 'production';
-const ALWAYS_OPEN = ['/invite/'];
+const ALWAYS_OPEN = ['/invite/', '/privacy', '/rules'];
 
 export async function middleware(request: NextRequest) {
   const path0 = request.nextUrl.pathname;
