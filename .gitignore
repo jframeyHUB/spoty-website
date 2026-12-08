@@ -9,3 +9,5 @@ spoty-logo-files/
 .preview/
 next-env.d.ts
 *.tsbuildinfo
+/SPOTY LOGO.jpeg
+/spoty-post.png
