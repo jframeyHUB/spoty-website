@@ -60,8 +60,10 @@ export async function POST() {
     const failed: string[] = [];
     for (const c of todo) {
       const { data, error } = await db.rpc('join_waitlist', { p_email: c.email, p_first_name: c.first_name || null, p_ref: null });
-      const row = (data as { ref_code: string; invites: number; founding: boolean }[] | null)?.[0];
+      const row = (data as { ref_code: string; invites: number; founding: boolean; confirmed: boolean; confirm_token: string }[] | null)?.[0];
       if (error || !row) { failed.push(c.email); continue; }
+      // They signed up for real before confirmations existed, so they count as confirmed.
+      if (!row.confirmed) await db.rpc('confirm_waitlist', { p_token: row.confirm_token });
       try {
         await sendEmail(key, foundingInviteEmail(c.email, { code: row.ref_code, invites: row.invites, founding: row.founding }, c.first_name));
         sent++;

@@ -10,8 +10,9 @@ export const metadata: Metadata = { title: 'Your invite link', robots: { index: 
 type Status = { first_name: string | null; invites: number; founding: boolean; founding_left: number; founding_number: number | null };
 type Recruiter = { rank: number; first_name: string; invites: number; founding: boolean };
 
-export default async function InvitePage({ params }: { params: Promise<{ code: string }> }) {
+export default async function InvitePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ confirmed?: string }> }) {
   const { code } = await params;
+  const { confirmed } = await searchParams;
   const supabase = await supabaseServer();
   const [{ data: s }, { data: top }] = await Promise.all([
     supabase.rpc('invite_status', { p_code: code }),
@@ -31,6 +32,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
         <div className="auth-card" style={{ maxWidth: 'none' }}>
           <a href="/" aria-label="SPOTY home" className="auth-brand"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY, Sales Person of the Year" width={254} height={72} /></a>
           <div className="stack" style={{ paddingTop: 28 }}>
+            {confirmed ? <p className="alert alert-ok"><b>Email confirmed ✓</b> You're on the list. Now share your link: invites count once the people you invite confirm too.</p> : null}
             <div>
               <p className="eyebrow">{name} invite link</p>
               {status.founding ? (
@@ -49,7 +51,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
               {[0, 1, 2].map((i) => <span key={i} className={i < n ? 'on' : ''}>{i < n ? '✓' : i + 1}</span>)}
             </div>
             <ShareLink url={link} name="SPOTY" />
-            <p className="soft small">When someone signs up through your link, we'll email you.</p>
+            <p className="soft small">When someone joins through your link and confirms their email, we'll let you know.</p>
           </div>
         </div>
 

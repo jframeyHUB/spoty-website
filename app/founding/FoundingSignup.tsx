@@ -8,7 +8,7 @@ export default function FoundingSignup() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<{ code: string; invites: number; founding: boolean; existing: boolean } | null>(null);
+  const [result, setResult] = useState<{ code: string; invites: number; founding: boolean; existing: boolean; confirmed?: boolean } | null>(null);
   const [ref, setRef] = useState('');
 
   useEffect(() => {
@@ -42,6 +42,7 @@ export default function FoundingSignup() {
         <p className="eyebrow">{result.existing ? "You're already on the list" : "You're in"}</p>
         <h3 style={{ fontSize: 22 }}>{result.founding ? "You're a Founding Member 🏆" : 'Now invite 3 salespeople'}</h3>
         <p className="muted">{result.founding ? 'Keep inviting to climb the top recruiters board.' : `Share your personal link. When 3 salespeople join through it, you're a Founding Member.${result.invites ? ` You've invited ${result.invites} so far.` : ''}`}</p>
+        {result.confirmed === false ? <p className="alert alert-info small"><b>Check your inbox and confirm your email.</b> Your spot, and the invites you bring, only count once confirmed.</p> : null}
         <ShareLink url={link} name="SPOTY" />
         <a href={`/invite/${result.code}`} className="soft small">See your progress →</a>
       </div>

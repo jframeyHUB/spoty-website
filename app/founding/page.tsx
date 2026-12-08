@@ -165,7 +165,7 @@ export default async function FoundingPage() {
           <p className="eyebrow">Questions</p>
           <h2>The small print</h2>
           <div className="fm-faq">
-            <details><summary>Who counts as an invite?</summary><p>A salesperson who joins the SPOTY list through your personal link, with an email address that wasn't already on the list.</p></details>
+            <details><summary>Who counts as an invite?</summary><p>A salesperson who joins the SPOTY list through your personal link, with an email address that wasn't already on the list, and confirms it by clicking the link in their welcome email. You need to confirm your own email too.</p></details>
             <details><summary>Do the people I invite become Founding Members too?</summary><p>Not automatically. They get their own link, and become Founding Members when they invite 3 salespeople themselves. So tell them.</p></details>
             <details><summary>When do I get the badge?</summary><p>You're a Founding Member the moment your third invite joins, and we'll email you. The badge appears on your profile when SPOTY opens in January 2027. Create your profile with the same email you used here.</p></details>
             <details><summary>What happens after 1,000?</summary><p>That's it. Founding Member status closes for good once 1,000 people have earned it.</p></details>

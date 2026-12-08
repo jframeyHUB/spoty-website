@@ -20,12 +20,19 @@ export type Profile = {
   bio: string | null; show_age: boolean; is_admin: boolean; founding_member: boolean; founding_number: number | null; status: string; created_at: string;
 };
 
+const PROFILE_COLUMNS = 'id, handle, first_name, last_name, photo_url, country, area, job_title, profession, company, pronouns, bio, show_age, status, created_at, founding_member, founding_number';
+
 // Signed-in user plus their profile (null if they haven't finished setting one up).
 export async function getSession() {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, user: null, profile: null as Profile | null };
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  // The admin flag isn't publicly readable, so it comes from is_admin() rather than the profile row.
+  const [{ data: row }, { data: admin }] = await Promise.all([
+    supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', user.id).maybeSingle(),
+    supabase.rpc('is_admin')
+  ]);
+  const profile = row ? { ...(row as Omit<Profile, 'is_admin'>), is_admin: Boolean(admin) } : null;
   return { supabase, user, profile: (profile as Profile) ?? null };
 }
 

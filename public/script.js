@@ -13,7 +13,9 @@
   function inviteHtml(data) {
     const link = `https://spoty.club/?ref=${data.code}`;
     const text = encodeURIComponent(`I've just joined SPOTY, the Sales Person of the Year awards. Get on the list: ${link}`);
-    const head = data.existing ? "You're already on the list." : "You're in! Check your inbox for your welcome email.";
+    const head = data.confirmed === false
+      ? (data.existing ? "You're already on the list. <b>Confirm your email</b> (we've re-sent the link) so your invites count." : "You're in! <b>Check your inbox and confirm your email</b>, so your spot and your invites count.")
+      : (data.existing ? "You're already on the list." : "You're in! Check your inbox for your welcome email.");
     const progress = data.founding
       ? "<b>You're a Founding Member.</b> Keep inviting to climb the top recruiters board."
       : `Invite <b>3 salespeople</b> with your link to become a <b>Founding Member</b>, first 1,000 only.${data.invites ? ` You've invited <b>${data.invites}</b> so far.` : ''}`;
