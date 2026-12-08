@@ -13,7 +13,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const API = 'https://api.resend.com';
 const json = (body: object, status = 200) => NextResponse.json(body, { status });
 const FAIL = { ok: false, error: 'Something went wrong. Please try again.' };
-const SIGNUPS_PER_HOUR = 8;
+const SIGNUPS_PER_HOUR = 20; // generous enough for a whole sales team on one office network
 
 type Joined = { ref_code: string; first_name: string | null; existing: boolean; invites: number; founding: boolean; confirmed: boolean; confirm_token: string };
 
