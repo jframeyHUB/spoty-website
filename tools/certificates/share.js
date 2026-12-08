@@ -8,7 +8,7 @@ const { Resvg } = require('@resvg/resvg-js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const FONTS = ['bodoni800.ttf', 'bodoni700.ttf', 'bodoni600italic.ttf', 'sora600.ttf'].map((f) => path.join(__dirname, 'fonts', f));
-const MARK = fs.readFileSync(path.join(ROOT, 'assets', 'spoty-mark.svg'), 'utf8');
+const MARK = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'spoty-mark.svg'), 'utf8');
 const SERIF = "'Bodoni Moda 48pt', 'Bodoni Moda', Didot, serif";
 const NAVY = '#0F2742', GOLD = '#C9971C', GOLD_LIGHT = '#F4D58A', MUTED = '#8FA0B8', ON_NAVY = '#DCE4EF';
 const opts = { font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: 'Sora' } };
@@ -94,9 +94,27 @@ ${text(540, 960, 'Early access · spoty.club', { size: 32, fill: ON_NAVY, anchor
 </svg>`;
 }
 
+// ---------- Founder's personal LinkedIn banner, 1584 x 396 (bottom-left kept clear for the profile photo) ----------
+function founderBanner() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1584 396" width="1584" height="396">
+<defs><radialGradient id="fg" cx="70%" cy="30%" r="80%"><stop offset="0" stop-color="#1C4370"/><stop offset="1" stop-color="${NAVY}"/></radialGradient></defs>
+<rect width="1584" height="396" fill="url(#fg)"/>
+<rect width="1584" height="8" fill="${GOLD}"/>
+${mark(1400, -150, 760, GOLD, 0.06)}
+${mark(1430, 50, 296)}
+${text(560, 110, 'FOUNDER · SPOTY', { size: 24, fill: GOLD_LIGHT, spacing: 6 })}
+${headline({ x: 556, y: 196, size: 64 })}
+${text(560, 252, 'The global awards for salespeople · 2027', { size: 26, fill: ON_NAVY })}
+<rect x="560" y="288" width="352" height="56" rx="28" fill="${GOLD}"/>
+${text(736, 325, 'Early access · spoty.club', { size: 24, fill: NAVY, anchor: 'middle' })}
+</svg>`;
+}
+
 const png = (svg, w) => new Resvg(svg, { ...opts, fitTo: { mode: 'width', value: w } }).render().asPng();
-fs.mkdirSync(path.join(ROOT, 'assets', 'share'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'assets', 'og.png'), png(og(), 1200));
-fs.writeFileSync(path.join(ROOT, 'assets', 'share', 'spoty-linkedin-banner.png'), png(banner(), 1584));
-fs.writeFileSync(path.join(ROOT, 'assets', 'share', 'spoty-post.png'), png(post(), 1080));
+fs.mkdirSync(path.join(ROOT, 'public', 'assets', 'share'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'og.png'), png(og(), 1200));
+fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'share', 'spoty-linkedin-banner.png'), png(banner(), 1584));
+fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'share', 'spoty-post.png'), png(post(), 1080));
+fs.mkdirSync(path.join(ROOT, 'public', 'brand', 'social'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'public', 'brand', 'social', 'linkedin-banner-founder.png'), png(founderBanner(), 1584));
 console.log('wrote assets/og.png, assets/share/spoty-linkedin-banner.png, assets/share/spoty-post.png');

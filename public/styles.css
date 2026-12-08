@@ -63,6 +63,16 @@ p { margin: 0; }
 /* Waitlist form */
 .waitlist { display: flex; flex-wrap: wrap; gap: 10px; max-width: 520px; width: 100%; }
 .waitlist input[type="email"] { flex: 1 1 240px; min-width: 0; height: 52px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
+.waitlist .name-input { flex: 0 1 150px; min-width: 0; height: 52px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
+.invite-box { flex-basis: 100%; margin-top: 4px; padding: 16px 18px; border-radius: 14px; background: rgba(201,151,28,0.12); border: 1px solid rgba(244,213,138,0.4); color: #fff; text-align: left; }
+.invite-box p { margin: 0 0 10px; font-size: 15px; color: #DCE4EF; }
+.invite-box b { color: var(--gold-light); }
+.invite-link { display: flex; gap: 8px; align-items: center; background: #fff; border-radius: 999px; padding: 4px 4px 4px 16px; }
+.invite-link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--navy); font-weight: 700; font-family: inherit; font-size: 15px; }
+.invite-link button { height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.invite-actions a { font-size: 14px; font-weight: 700; color: var(--navy); background: var(--gold); padding: 8px 14px; border-radius: 999px; text-decoration: none; }
+.invite-actions a.ghost { background: transparent; color: var(--gold-light); border: 1px solid rgba(244,213,138,0.5); }
 .form-note { flex-basis: 100%; font-size: 14px; color: #9FB0C8; }
 .form-note a { color: var(--gold-light); }
 .form-note.ok { color: var(--gold-light); font-weight: 600; }
@@ -301,6 +311,7 @@ details p { margin-top: 10px; color: var(--muted); }
   .brand img { width: 136px; }
   .btn-sm { height: 40px; padding: 0 14px; font-size: 14px; }
   .waitlist .btn { width: 100%; }
+  .waitlist .name-input { flex-basis: 100%; }
   .lede { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
