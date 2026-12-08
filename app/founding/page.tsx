@@ -92,22 +92,22 @@ export default async function FoundingPage() {
               <div className="card fm-mock">
                 <div className="fm-mock-hero" />
                 <div style={{ padding: '0 18px 18px' }}>
-                  <span className="av fm-mock-av" style={{ width: 72, height: 72 }}><img className="photo" src="/assets/people/mei.jpg" alt="" /></span>
-                  <p style={{ fontWeight: 800, fontSize: 19, marginTop: 6 }}>Mei Tan</p>
+                  <span className="av fm-mock-av fm-logo-av" style={{ width: 72, height: 72 }}><img src="/assets/spoty-mark.svg" alt="" /></span>
+                  <p style={{ fontWeight: 800, fontSize: 19, marginTop: 6 }}>Your name</p>
                   <p><span className="fm-badge">★ Founding Member · 2027</span></p>
-                  <p className="soft small" style={{ marginTop: 4 }}>Head of Sales · Fintech · Singapore</p>
+                  <p className="soft small" style={{ marginTop: 4 }}>Your job title · Your country</p>
                 </div>
               </div>
               <p className="soft small" style={{ fontWeight: 700 }}>On the leaderboard</p>
               <div className="card">
                 <div className="lb-row" style={{ borderBottom: 0 }}>
                   <span className="medal m1">1</span>
-                  <span className="av" style={{ width: 44, height: 44 }}><img className="photo" src="/assets/people/daniel.jpg" alt="" /></span>
-                  <div style={{ minWidth: 0 }}><div className="lb-name">Daniel Hughes<span className="fm-dot" title="Founding Member" /></div><div className="lb-sub">Field Sales Manager</div></div>
+                  <span className="av fm-logo-av" style={{ width: 44, height: 44 }}><img src="/assets/spoty-mark.svg" alt="" /></span>
+                  <div style={{ minWidth: 0 }}><div className="lb-name">Your name<span className="fm-dot" title="Founding Member" /></div><div className="lb-sub">Your job title</div></div>
                   <div className="lb-votes"><b>231</b><span>votes</span></div>
                 </div>
               </div>
-              <p className="soft small">Examples with sample names.</p>
+              <p className="soft small">How your badge will look.</p>
             </div>
           </div>
         </section>
