@@ -33,6 +33,11 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
     p_scope: scope, p_country: tab === 'age' ? null : country, p_age: tab === 'age' && view === 'most' ? age : null, p_limit: 10
   });
   const rows = (data || []) as LbEntry[];
+  if (rows.length) {
+    const { data: fm } = await supabase.from('profiles').select('id').in('id', rows.map((r) => r.id)).eq('founding_member', true);
+    const ids = new Set((fm || []).map((x: { id: string }) => x.id));
+    rows.forEach((r) => { r.founding = ids.has(r.id); });
+  }
   const top = rows.filter((r) => Number(r.rank) <= 10 || !r.is_me).slice(0, 10);
   const me = rows.find((r) => r.is_me);
   const meOutside = me && !top.some((r) => r.is_me) ? me : null;

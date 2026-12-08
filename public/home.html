@@ -48,6 +48,8 @@
           <h1>Sell me this <s class="strike">pen</s> <span class="gold-word">vote</span>.</h1>
           <p class="lede">The global awards for salespeople. Create a free profile, rally the people who've seen you sell, and find out where you rank in your country, your age and the world.</p>
           <form class="waitlist" data-waitlist novalidate>
+            <label for="name-hero" class="sr-only">Your first name</label>
+            <input id="name-hero" name="first_name" type="text" autocomplete="given-name" placeholder="First name" maxlength="40" class="name-input">
             <label for="email-hero" class="sr-only">Your email</label>
             <input id="email-hero" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
             <input name="company_site" type="text" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -283,7 +285,9 @@
         <h2>The world is yours.</h2>
         <p class="body-lg">Be first on the board when SPOTY launches.</p>
         <form class="waitlist" data-waitlist novalidate>
-          <label for="email-cta" class="sr-only">Your email</label>
+          <label for="name-cta" class="sr-only">Your first name</label>
+            <input id="name-cta" name="first_name" type="text" autocomplete="given-name" placeholder="First name" maxlength="40" class="name-input">
+            <label for="email-cta" class="sr-only">Your email</label>
           <input id="email-cta" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
           <input name="company_site" type="text" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit" class="btn btn-gold">Get early access</button>

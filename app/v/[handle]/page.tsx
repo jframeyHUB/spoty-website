@@ -46,6 +46,7 @@ export default async function VotePage({ params }: { params: Promise<{ handle: s
     freeUsed = Boolean(data);
   }
   const name = `${card.first_name} ${card.last_name}`;
+  const { data: fm } = await supabase.from('profiles').select('founding_member').eq('id', card.id).maybeSingle();
 
   return (
     <Shell profile={profile}>
@@ -61,6 +62,7 @@ export default async function VotePage({ params }: { params: Promise<{ handle: s
               </div>
             </div>
             <h1 style={{ fontSize: 26, marginTop: 10 }}>{name}{card.pronouns ? <span className="soft" style={{ fontSize: 15, fontWeight: 400 }}> ({card.pronouns})</span> : null}</h1>
+            {fm?.founding_member ? <p style={{ marginTop: 4 }}><span className="fm-badge">★ Founding Member · 2027</span></p> : null}
             <p className="muted">{[card.job_title, card.company].filter(Boolean).join(' at ')}</p>
             <p className="soft">{[card.profession, card.area, countryName(card.country), card.age ? `${card.age} years old` : null].filter(Boolean).join(' · ')}</p>
             {card.bio ? <p style={{ marginTop: 12 }}>{card.bio}</p> : null}

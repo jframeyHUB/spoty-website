@@ -4,7 +4,19 @@ import { createServerClient } from '@supabase/ssr';
 // Keeps the Supabase sign-in session fresh and sends signed-out visitors to /login for member-only pages.
 const MEMBERS_ONLY = ['/onboarding', '/get-votes', '/notifications', '/profile', '/settings', '/admin'];
 
+// Until launch, the live site (spoty.club) only shows the homepage, waitlist and invite pages.
+// The app is open on preview links and locally, and on spoty.club once APP_OPEN=true is set in Vercel.
+const APP_OPEN = process.env.APP_OPEN === 'true' || process.env.VERCEL_ENV !== 'production';
+const ALWAYS_OPEN = ['/invite/'];
+
 export async function middleware(request: NextRequest) {
+  const path0 = request.nextUrl.pathname;
+  if (!APP_OPEN && !ALWAYS_OPEN.some((p) => path0.startsWith(p))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
   let response = NextResponse.next({ request });
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {

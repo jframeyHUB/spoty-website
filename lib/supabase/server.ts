@@ -17,7 +17,7 @@ export async function supabaseServer() {
 export type Profile = {
   id: string; handle: string; first_name: string; last_name: string; photo_url: string | null; country: string;
   area: string | null; job_title: string | null; profession: string | null; company: string | null; pronouns: string | null;
-  bio: string | null; show_age: boolean; is_admin: boolean; status: string; created_at: string;
+  bio: string | null; show_age: boolean; is_admin: boolean; founding_member: boolean; status: string; created_at: string;
 };
 
 // Signed-in user plus their profile (null if they haven't finished setting one up).

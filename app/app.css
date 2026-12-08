@@ -207,3 +207,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .fv-item { animation: none; opacity: 0.25; bottom: auto; top: calc(var(--s) * 40%); }
 }
+
+/* Founding Members */
+.fm-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: #6B4E00; background: linear-gradient(180deg, #FBF1D9, #F4DFA6); border: 1px solid #E2C36E; padding: 2px 9px; border-radius: 999px; white-space: nowrap; vertical-align: middle; }
+.fm-dot { display: inline-block; width: 16px; height: 19px; margin-left: 6px; vertical-align: -3px; background: url(/assets/spoty-mark.svg) center / contain no-repeat; }
+.fm-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fm-progress span { height: 52px; border-radius: 12px; border: 2px dashed #C9D1DB; display: grid; place-items: center; font-weight: 800; font-size: 20px; color: var(--soft); }
+.fm-progress span.on { border: 2px solid var(--gold); background: var(--gold-tint); color: var(--gold-ink); }

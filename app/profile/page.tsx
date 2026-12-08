@@ -39,6 +39,7 @@ export default async function MyProfile() {
                 </div>
               </div>
               <h1 style={{ fontSize: 26, marginTop: 10 }}>{name}</h1>
+              {profile.founding_member ? <p style={{ marginTop: 4 }}><span className="fm-badge">★ Founding Member · 2027</span></p> : null}
               <p className="muted">{[profile.job_title, profile.company].filter(Boolean).join(' at ')}</p>
               <p className="soft">{[profile.profession, profile.area, countryName(profile.country)].filter(Boolean).join(' · ')}</p>
               {profile.bio ? <p style={{ marginTop: 12 }}>{profile.bio}</p> : null}
