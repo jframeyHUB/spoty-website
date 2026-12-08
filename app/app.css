@@ -214,3 +214,52 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .fm-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .fm-progress span { height: 52px; border-radius: 12px; border: 2px dashed #C9D1DB; display: grid; place-items: center; font-weight: 800; font-size: 20px; color: var(--soft); }
 .fm-progress span.on { border: 2px solid var(--gold); background: var(--gold-tint); color: var(--gold-ink); }
+
+/* Founding Members page */
+.fm-page { background: var(--bg); min-height: 100vh; }
+.fm-top { background: var(--navy); border-bottom: 1px solid rgba(255,255,255,0.08); position: sticky; top: 0; z-index: 10; }
+.fm-top-in { max-width: 1080px; margin: 0 auto; padding: 0 16px; height: 62px; display: flex; align-items: center; justify-content: space-between; }
+.fm-top img { display: block; height: 40px; width: auto; }
+.fm-hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 70% 10%, #1C4370 0%, var(--navy) 55%, #0A1C30 100%); color: #fff; border-bottom: 3px solid var(--gold); }
+.fm-hero-in { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 64px 16px 72px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.fm-hero h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 800; letter-spacing: -0.02em; margin-top: 10px; }
+.fm-lede { font-size: 19px; color: #DCE4EF; margin: 16px 0 22px; max-width: 34ch; }
+.fm-count { max-width: 420px; margin-bottom: 22px; }
+.fm-count-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.fm-count-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 999px; }
+.fm-count p { margin-top: 8px; color: #DCE4EF; font-size: 15px; }
+.fm-count b { color: var(--gold-light); font-size: 18px; }
+.fm-badge-big { justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 34px 40px 28px; border-radius: 24px; background: radial-gradient(circle at 50% 30%, rgba(244,213,138,0.18), rgba(201,151,28,0.06) 60%, transparent 70%); border: 1px solid rgba(244,213,138,0.35); box-shadow: 0 30px 60px rgba(0,0,0,0.3); animation: fm-float 6s ease-in-out infinite; }
+.fm-badge-big img { width: 170px; height: auto; filter: drop-shadow(0 10px 24px rgba(201,151,28,0.45)); }
+.fm-badge-big span { font-family: var(--display); font-weight: 800; font-size: 28px; color: var(--gold-light); }
+.fm-badge-big small { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; color: #DCE4EF; text-transform: uppercase; }
+@keyframes fm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .fm-badge-big { animation: none; } }
+.fm-main { max-width: 1080px; margin: 0 auto; padding: 8px 16px 40px; }
+.fm-section { margin-top: 56px; }
+.fm-section > h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 800; margin-top: 6px; }
+.fm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.fm-steps h3 { font-size: 18px; margin: 10px 0 6px; }
+.fm-num { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--gold-light); font-weight: 800; }
+.fm-perks { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; margin-top: 20px; align-items: start; }
+.fm-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.fm-list li { position: relative; padding-left: 34px; font-size: 17px; color: var(--muted); }
+.fm-list li::before { content: ""; position: absolute; left: 0; top: 1px; width: 22px; height: 26px; background: url(/assets/spoty-mark.svg) center / contain no-repeat; }
+.fm-list b { color: var(--ink); }
+.fm-mock { overflow: hidden; }
+.fm-mock-hero { height: 56px; background: linear-gradient(135deg, var(--navy), var(--navy-2)); }
+.fm-mock-av { margin-top: -36px; border: 3px solid #fff; }
+.fm-join { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 28px; padding: 28px; border-top: 4px solid var(--gold); align-items: start; scroll-margin-top: 80px; }
+.fm-join h2 { font-size: 28px; font-weight: 800; margin-top: 4px; }
+.fm-faq { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.fm-faq details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.fm-faq summary { cursor: pointer; font-weight: 700; }
+.fm-faq p { margin-top: 8px; color: var(--muted); }
+.fm-foot { text-align: center; padding: 24px 16px 40px; color: var(--soft); font-size: 14px; }
+.fm-foot a { color: var(--soft); }
+@media (max-width: 820px) {
+  .fm-hero-in { grid-template-columns: minmax(0, 1fr); padding: 40px 16px 48px; }
+  .fm-badge-big { order: -1; padding: 22px 28px 18px; }
+  .fm-badge-big img { width: 110px; }
+  .fm-steps, .fm-perks, .fm-join { grid-template-columns: minmax(0, 1fr); }
+}

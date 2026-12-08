@@ -8,7 +8,7 @@ const MEMBERS_ONLY = ['/onboarding', '/get-votes', '/notifications', '/profile',
 // The app is open on preview links and locally, and on spoty.club once APP_OPEN=true is set in Vercel.
 const APP_OPEN = process.env.APP_OPEN === 'true' || process.env.VERCEL_ENV !== 'production';
 // Sign-in and Admin stay reachable so the owner can use the admin panel on the live site.
-const ALWAYS_OPEN = ['/invite/', '/privacy', '/rules', '/login', '/auth/', '/admin'];
+const ALWAYS_OPEN = ['/founding', '/invite/', '/privacy', '/rules', '/login', '/auth/', '/admin'];
 
 export async function middleware(request: NextRequest) {
   const path0 = request.nextUrl.pathname;
