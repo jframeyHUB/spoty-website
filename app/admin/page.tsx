@@ -4,6 +4,7 @@ import { requireProfile } from '@/lib/supabase/server';
 import Shell from '@/components/Shell';
 import Avatar from '@/components/Avatar';
 import { AdminMemberActions, AdminReportActions } from './AdminActions';
+import InviteExisting from './InviteExisting';
 import { countryName } from '@/lib/countries';
 
 export const metadata = { title: 'Admin' };
@@ -41,6 +42,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <div><b>{vc.count ?? 0}</b><span>Votes</span></div>
           <div><b>{rc.count ?? 0}</b><span>Open reports</span></div>
         </div>
+
+        <InviteExisting />
 
         <section className="card">
           <div className="card-head"><h2>Reports to review</h2></div>
