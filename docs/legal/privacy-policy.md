@@ -56,7 +56,7 @@ We don't sell your data. We use these service providers ("processors") to run SP
 | Namecheap (Private Email) | Our sales@spoty.club inbox | [USA] |
 | Google Fonts, flagcdn.com | Loading the homepage typeface and country flag images (your browser shares your IP address with them) | Global |
 
-**Public information:** your public profile, votes total, rankings and (if chosen) age are visible to anyone on the internet, and may be shared by others, for example when someone shares your vote link. Winners' names, photos and awards are published.
+**Public information:** your public profile, votes total, rankings and (if chosen) age are visible to anyone on the internet, and may be shared by others, for example when someone shares your vote link. Winners' names, photos and awards are published. If you become a Founding Member, your first name and Founding Member number are shown on the Wall of Founding Members at spoty.club/founding, and your first name may appear on the Top recruiters board.
 
 **[Note: International transfers outside the UK rely on the UK adequacy regulations or the UK International Data Transfer Addendum / Standard Contractual Clauses in each provider's terms. Confirm.]**
 

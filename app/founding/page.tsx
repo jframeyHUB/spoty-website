@@ -14,17 +14,30 @@ type Recruiter = { rank: number; first_name: string; invites: number; founding: 
 
 export default async function FoundingPage() {
   const supabase = await supabaseServer();
-  const [{ data: left }, { data: top }] = await Promise.all([supabase.rpc('founding_left'), supabase.rpc('top_recruiters', { p_limit: 10 })]);
+  const [{ data: left }, { data: top }, { data: wallData }] = await Promise.all([
+    supabase.rpc('founding_left'), supabase.rpc('top_recruiters', { p_limit: 10 }), supabase.rpc('founding_wall', { p_limit: 1000 })
+  ]);
   const placesLeft = typeof left === 'number' ? left : 1000;
   const taken = 1000 - placesLeft;
   const recruiters = (top as Recruiter[] | null) || [];
+  const wall = (wallData as { founding_number: number; first_name: string }[] | null) || [];
+  const pad = (n: number) => String(n).padStart(3, '0');
 
   return (
     <div className="fm-page">
       <header className="fm-top">
         <div className="fm-top-in">
-          <a href="/" aria-label="SPOTY home"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY, Sales Person of the Year" width={150} height={42} /></a>
-          <a href="#join" className="btn btn-gold btn-sm">Get my invite link</a>
+          <a href="/" aria-label="SPOTY home" className="fm-logo"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY, Sales Person of the Year" width={170} height={48} /></a>
+          <nav className="fm-nav" aria-label="Main">
+            <a href="/founding" className="on" aria-current="page">★ Founding Members</a>
+            <a href="/#leaderboard">Leaderboard</a>
+            <a href="/#how">How it works</a>
+            <a href="/#awards">Awards</a>
+            <a href="/#honours">Honours</a>
+            <a href="/#faq">FAQ</a>
+            <a href="/#contact">Contact</a>
+          </nav>
+          <a href="#join" className="btn btn-gold btn-sm fm-top-cta">Get my invite link</a>
         </div>
       </header>
 
@@ -109,6 +122,29 @@ export default async function FoundingPage() {
           <FoundingSignup />
         </section>
 
+        {/* Wall of Founding Members */}
+        <section className="fm-section">
+          <p className="eyebrow">The first 1,000</p>
+          <h2>Wall of Founding Members</h2>
+          <p className="muted" style={{ marginTop: 6 }}>Every Founding Member, numbered in the order they earned it. Once all 1,000 numbers are gone, they're gone for good.</p>
+          <div className="fm-wall">
+            {wall.map((m) => (
+              <div key={m.founding_number} className="fm-tile">
+                <span className="fm-tile-mark" aria-hidden="true" />
+                <b>#{pad(m.founding_number)}</b>
+                <span>{m.first_name}</span>
+              </div>
+            ))}
+            {wall.length < 1000 ? (
+              <a href="#join" className="fm-tile fm-tile-next">
+                <span className="fm-tile-mark" aria-hidden="true" />
+                <b>#{pad(wall.length + 1)}</b>
+                <span>{wall.length === 0 ? 'Be the first' : 'Could be you'}</span>
+              </a>
+            ) : null}
+          </div>
+        </section>
+
         {/* Top recruiters */}
         <section className="fm-section">
           <p className="eyebrow">Live</p>
@@ -139,8 +175,12 @@ export default async function FoundingPage() {
         </section>
       </main>
 
-      <footer className="fm-foot">
-        <a href="/">spoty.club</a> · <a href="/rules">Rules</a> · <a href="/privacy">Privacy</a> · <a href="mailto:sales@spoty.club">sales@spoty.club</a>
+      <footer className="fm-site-foot">
+        <div className="fm-site-foot-in">
+          <a href="/" aria-label="SPOTY home"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY" width={140} height={40} /></a>
+          <p><a href="mailto:sales@spoty.club">sales@spoty.club</a> · <a href="/rules">Rules</a> · <a href="/privacy">Privacy</a></p>
+          <p className="small">© 2026 SPOTY. App coming soon to the App Store and Google Play.</p>
+        </div>
       </footer>
     </div>
   );

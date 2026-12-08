@@ -263,3 +263,33 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   .fm-badge-big img { width: 110px; }
   .fm-steps, .fm-perks, .fm-join { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Founding page: full site navigation and footer (matches the homepage) */
+.fm-top-in { height: auto; min-height: 76px; gap: 24px; }
+.fm-logo img { height: auto; width: 170px; }
+.fm-nav { display: flex; gap: 22px; margin-left: auto; }
+.fm-nav a { color: #DCE4EF; text-decoration: none; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.fm-nav a:hover { color: #fff; }
+.fm-nav a.on { color: var(--gold-light); font-weight: 700; }
+@media (max-width: 1000px) {
+  .fm-top-in { flex-wrap: wrap; padding-top: 10px; padding-bottom: 0; row-gap: 6px; }
+  .fm-logo img { width: 136px; }
+  .fm-top-cta { margin-left: auto; }
+  .fm-nav { order: 3; width: 100%; margin: 0 -16px; padding: 8px 16px 10px; overflow-x: auto; gap: 18px; border-top: 1px solid rgba(255,255,255,0.08); scrollbar-width: none; }
+  .fm-nav::-webkit-scrollbar { display: none; }
+}
+.fm-site-foot { background: #0A1C30; color: #9FB0C8; padding: 36px 0; font-size: 15px; margin-top: 48px; }
+.fm-site-foot-in { max-width: 1080px; margin: 0 auto; padding: 0 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.fm-site-foot img { width: 140px; height: auto; display: block; }
+.fm-site-foot a { color: #DCE4EF; }
+.fm-site-foot p { margin: 0; }
+
+/* Wall of Founding Members */
+.fm-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 18px; }
+.fm-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 12px; border-radius: 14px; background: linear-gradient(180deg, #17375C, var(--navy)); border: 1px solid rgba(244,213,138,0.45); color: #fff; text-decoration: none; text-align: center; }
+.fm-tile-mark { width: 34px; height: 41px; background: url(/assets/spoty-mark.svg) center / contain no-repeat; }
+.fm-tile b { color: var(--gold-light); font-size: 18px; letter-spacing: 0.04em; }
+.fm-tile span:last-child { font-size: 14px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-tile-next { background: #fff; border: 2px dashed var(--gold); color: var(--gold-ink); }
+.fm-tile-next b { color: var(--gold-ink); }
+.fm-tile-next .fm-tile-mark { opacity: 0.45; }

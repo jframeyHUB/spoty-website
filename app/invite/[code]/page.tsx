@@ -7,7 +7,7 @@ import FloatingVotes from '@/components/FloatingVotes';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your invite link', robots: { index: false } };
 
-type Status = { first_name: string | null; invites: number; founding: boolean; founding_left: number };
+type Status = { first_name: string | null; invites: number; founding: boolean; founding_left: number; founding_number: number | null };
 type Recruiter = { rank: number; first_name: string; invites: number; founding: boolean };
 
 export default async function InvitePage({ params }: { params: Promise<{ code: string }> }) {
@@ -35,8 +35,8 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
               <p className="eyebrow">{name} invite link</p>
               {status.founding ? (
                 <>
-                  <h1 style={{ marginTop: 6 }}>You're a Founding Member 🏆</h1>
-                  <p className="muted" style={{ marginTop: 6 }}>You'll have the Founding Member badge on your SPOTY profile for life. Keep inviting to climb the top recruiters board.</p>
+                  <h1 style={{ marginTop: 6 }}>{status.founding_number ? `You're Founding Member #${String(status.founding_number).padStart(3, '0')}` : "You're a Founding Member"} 🏆</h1>
+                  <p className="muted" style={{ marginTop: 6 }}>You'll have the Founding Member badge on your SPOTY profile for life. You're on the <a href="/founding">Wall of Founding Members</a>. Keep inviting to climb the top recruiters board.</p>
                 </>
               ) : (
                 <>

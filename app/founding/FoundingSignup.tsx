@@ -56,7 +56,7 @@ export default function FoundingSignup() {
       </div>
       {error ? <p className="alert alert-err" role="alert">{error}</p> : null}
       <button className="btn btn-gold btn-block" disabled={busy}>{busy ? 'Joining…' : 'Get my invite link'}</button>
-      <p className="soft small" style={{ textAlign: 'center' }}>Free. Already on the list? Enter the same email to get your link. <a href="/privacy">Privacy</a></p>
+      <p className="soft small" style={{ textAlign: 'center' }}>Free. Already on the list? Enter the same email to get your link. Founding Members are listed by first name on this page. <a href="/privacy">Privacy</a></p>
     </form>
   );
 }

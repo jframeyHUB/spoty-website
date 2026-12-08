@@ -15,7 +15,7 @@ const FAIL = { ok: false, error: 'Something went wrong. Please try again.' };
 
 type Joined = {
   ref_code: string; first_name: string | null; existing: boolean; invites: number; founding: boolean;
-  inviter_email: string | null; inviter_name: string | null; inviter_code: string | null; inviter_invites: number | null; inviter_became_founding: boolean;
+  inviter_email: string | null; inviter_name: string | null; inviter_code: string | null; inviter_invites: number | null; inviter_became_founding: boolean; inviter_number: number | null;
 };
 
 export async function POST(req: Request) {
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     }
     if (joined?.inviter_email && joined.inviter_code) {
       mails.push(inviterEmail(joined.inviter_email, {
-        code: joined.inviter_code, invites: joined.inviter_invites || 0, becameFounding: joined.inviter_became_founding, joinerName: firstName || null
+        code: joined.inviter_code, invites: joined.inviter_invites || 0, becameFounding: joined.inviter_became_founding, number: joined.inviter_number, joinerName: firstName || null
       }));
     }
     await sendAll(mails);
