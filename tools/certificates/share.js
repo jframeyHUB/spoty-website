@@ -110,11 +110,28 @@ ${text(736, 325, 'Early access · spoty.club', { size: 24, fill: NAVY, anchor: '
 </svg>`;
 }
 
+// ---------- LinkedIn article cover, 1920 x 1080 ----------
+function articleCover() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<defs><radialGradient id="ag" cx="72%" cy="40%" r="75%"><stop offset="0" stop-color="#1C4370"/><stop offset="1" stop-color="${NAVY}"/></radialGradient></defs>
+<rect width="1920" height="1080" fill="url(#ag)"/>
+<rect width="1920" height="12" fill="${GOLD}"/>
+${mark(1450, 60, 1150, GOLD, 0.06)}
+${mark(1560, 270, 500)}
+${text(150, 300, 'SALES PERSON OF THE YEAR 2027', { size: 36, fill: GOLD_LIGHT, spacing: 8 })}
+${bold(text(146, 450, 'Sales has no Oscars.', { font: SERIF, size: 100, weight: 800 }), '#FFFFFF', 3)}
+${bold(text(146, 590, "So I'm building one.", { font: SERIF, size: 100, weight: 800, fill: GOLD_LIGHT }), GOLD_LIGHT, 3)}
+${headline({ x: 150, y: 760, size: 64 })}
+${text(150, 900, 'spoty.club', { size: 40, fill: ON_NAVY })}
+</svg>`;
+}
+
 const png = (svg, w) => new Resvg(svg, { ...opts, fitTo: { mode: 'width', value: w } }).render().asPng();
 fs.mkdirSync(path.join(ROOT, 'public', 'assets', 'share'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'og.png'), png(og(), 1200));
 fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'share', 'spoty-linkedin-banner.png'), png(banner(), 1584));
 fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'share', 'spoty-post.png'), png(post(), 1080));
 fs.mkdirSync(path.join(ROOT, 'public', 'brand', 'social'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'public', 'brand', 'social', 'linkedin-article-cover.png'), png(articleCover(), 1920));
 fs.writeFileSync(path.join(ROOT, 'public', 'brand', 'social', 'linkedin-banner-founder.png'), png(founderBanner(), 1584));
 console.log('wrote assets/og.png, assets/share/spoty-linkedin-banner.png, assets/share/spoty-post.png');
