@@ -26,7 +26,9 @@ const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font ||
 function logo(x, y, w, h, dark) {
   if (logoFile) {
     const mime = /\.svg$/i.test(logoFile) ? 'image/svg+xml' : /\.jpe?g$/i.test(logoFile) ? 'image/jpeg' : 'image/png';
-    return `<image href="data:${mime};base64,${fs.readFileSync(logoFile).toString('base64')}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
+    // Logos are usually made for white backgrounds, so they sit on a white tile.
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#FFFFFF"/>
+<image href="data:${mime};base64,${fs.readFileSync(logoFile).toString('base64')}" x="${x + 10}" y="${y + 6}" width="${w - 20}" height="${h - 12}" preserveAspectRatio="xMidYMid meet"/>`;
   }
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${dark ? '#B9C3D0' : 'rgba(255,255,255,0.55)'}" stroke-width="2" stroke-dasharray="8 7"/>
 ${t(x + w / 2, y + h / 2 + 4, partner, { size: Math.min(34, (w * 1.6) / partner.length), fill: dark ? NAVY : '#fff', a: 'middle' })}
