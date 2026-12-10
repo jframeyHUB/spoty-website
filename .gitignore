@@ -11,3 +11,4 @@ next-env.d.ts
 *.tsbuildinfo
 /SPOTY LOGO.jpeg
 /spoty-post.png
+*.mp4
