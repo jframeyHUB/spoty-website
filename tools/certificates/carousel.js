@@ -23,29 +23,29 @@ const t = (x, y, str, { font = 'Sora', size = 40, weight = 600, fill = '#FFFFFF'
   `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${spacing ? ` letter-spacing="${spacing}"` : ''}>${String(str).replace(/&/g, '&amp;')}</text>`;
 const bold = (inner, c, w = 2.5) => `<g stroke="${c}" stroke-width="${w}" stroke-linejoin="round">${inner}</g>`;
 
-function frame(n, body) {
+function frame(n, body, total = 4) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 <defs><radialGradient id="bg${n}" cx="70%" cy="20%" r="90%"><stop offset="0" stop-color="#1C4370"/><stop offset="1" stop-color="${NAVY}"/></radialGradient></defs>
 <rect width="${W}" height="${H}" fill="url(#bg${n})"/>
 <rect width="${W}" height="12" fill="${GOLD}"/>
 ${mark(930, 900, 620, 0.05)}
 ${t(80, 110, 'SPOTY', { font: SERIF, size: 44, weight: 800, fill: GOLD, spacing: 6 })}
-${t(W - 80, 110, `${n} / 4`, { size: 30, fill: MUTED, anchor: 'end' })}
+${t(W - 80, 110, `${n} / ${total}`, { size: 30, fill: MUTED, anchor: 'end' })}
 ${body}
-${n < 4 ? `${t(W - 132, H - 70, 'Swipe', { size: 32, fill: GL, anchor: 'end' })}<path d="M${W - 120} ${H - 81} h34 m-13 -13 l13 13 l-13 13" fill="none" stroke="${GL}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+${n < total ? `${t(W - 132, H - 70, 'Swipe', { size: 32, fill: GL, anchor: 'end' })}<path d="M${W - 120} ${H - 81} h34 m-13 -13 l13 13 l-13 13" fill="none" stroke="${GL}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
 </svg>`;
 }
 
-const slides = [
+const BODY = [
   // 1. Hook
-  frame(1, `
+  `
 ${mark(540, 230, 420)}
 ${bold(t(540, 820, 'Sales has no Oscars.', { font: SERIF, size: 92, weight: 800, anchor: 'middle' }), '#FFFFFF')}
 ${bold(t(540, 940, 'Until now.', { font: SERIF, size: 92, weight: 800, fill: GL, anchor: 'middle' }), GL)}
-${t(540, 1050, 'Introducing SPOTY: Sales Person of the Year', { size: 36, fill: ON, anchor: 'middle' })}`),
+${t(540, 1050, 'Introducing SPOTY: Sales Person of the Year', { size: 36, fill: ON, anchor: 'middle' })}`,
 
   // 2. What it is
-  frame(2, `
+  `
 ${t(80, 260, 'WHAT IS SPOTY?', { size: 32, fill: GL, spacing: 6 })}
 ${bold(t(80, 370, 'The global awards', { font: SERIF, size: 80, weight: 800 }), '#FFFFFF')}
 ${bold(t(80, 470, 'for salespeople.', { font: SERIF, size: 80, weight: 800 }), '#FFFFFF')}
@@ -53,10 +53,10 @@ ${[['🗳', 'Voted for by the people', "who've seen you sell"], ['🌍', 'Live l
   const y = 620 + i * 150;
   return `<circle cx="125" cy="${y - 12}" r="42" fill="${GOLD}"/>${ic === '✓' ? `<path d="M${105} ${y - 12} l14 14 l26 -28" fill="none" stroke="${NAVY}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` : t(125, y + 4, String(i + 1), { size: 40, fill: NAVY, anchor: 'middle', weight: 600 })}
 ${t(200, y - 18, a, { size: 38 })}${t(200, y + 32, b, { size: 32, fill: ON })}`;
-}).join('')}`),
+}).join('')}`,
 
   // 3. The awards
-  frame(3, `
+  `
 ${t(80, 260, 'WHAT YOU COULD WIN', { size: 32, fill: GL, spacing: 6 })}
 ${[['The Wolf', 'Most votes in the world', 'Trophy'], ['Youngest & Oldest', 'in the World', 'Trophy'], ['President', 'Most votes in your country', 'Digital certificate'], ['Prime Closer', 'Most votes for your age', 'Digital certificate'], ['Mover of the Month', 'Most votes that month', 'Feature']].map(([a, b, prize], i) => {
   const y = 360 + i * 175;
@@ -64,10 +64,10 @@ ${[['The Wolf', 'Most votes in the world', 'Trophy'], ['Youngest & Oldest', 'in 
 ${t(120, y + 68, a, { font: SERIF, size: 50, weight: 800, fill: i < 2 ? GL : '#FFFFFF' })}
 ${t(120, y + 118, b, { size: 30, fill: ON })}
 ${t(960, y + 92, prize, { size: 28, fill: GL, anchor: 'end' })}`;
-}).join('')}`),
+}).join('')}`,
 
   // 4. CTA
-  frame(4, `
+  `
 ${t(540, 260, 'THE FIRST 1,000 ONLY', { size: 34, fill: GL, anchor: 'middle', spacing: 6 })}
 ${bold(t(540, 380, 'Become a', { font: SERIF, size: 90, weight: 800, anchor: 'middle' }), '#FFFFFF')}
 ${bold(t(540, 490, 'Founding Member.', { font: SERIF, size: 90, weight: 800, fill: GL, anchor: 'middle' }), GL)}
@@ -75,8 +75,22 @@ ${mark(540, 560, 300)}
 ${t(540, 960, 'Invite 3 salespeople.', { size: 44, anchor: 'middle' })}
 ${t(540, 1020, 'Get a gold badge on your profile, for life.', { size: 34, fill: ON, anchor: 'middle' })}
 <rect x="250" y="1090" width="580" height="110" rx="55" fill="${GOLD}"/>
-${t(540, 1163, 'spoty.club/founding', { size: 44, fill: NAVY, anchor: 'middle' })}`)
+${t(540, 1163, 'spoty.club/founding', { size: 44, fill: NAVY, anchor: 'middle' })}`
 ];
+
+const LINKEDIN = BODY.map((b, i) => frame(i + 1, b, 4));
+
+// Instagram: links aren't clickable in captions, so the last slide points to the bio; plus a visual leaderboard slide.
+const boardUri = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'public', 'brand', 'social', 'leaderboard-card.png')).toString('base64');
+const igBoard = `
+${t(540, 250, 'SEE WHERE YOU RANK', { size: 32, fill: GL, anchor: 'middle', spacing: 6 })}
+${bold(t(540, 350, 'The world. Your country.', { font: SERIF, size: 70, weight: 800, anchor: 'middle' }), '#FFFFFF')}
+${bold(t(540, 440, 'Your age.', { font: SERIF, size: 70, weight: 800, fill: GL, anchor: 'middle' }), GL)}
+<image href="${boardUri}" x="210" y="500" width="660" height="590"/>
+${t(540, 1170, 'Live leaderboards, voted by your clients and colleagues.', { size: 30, fill: ON, anchor: 'middle' })}`;
+const igCta = BODY[3].replace('>spoty.club/founding</text>', '>Link in bio</text>')
+  + `${t(540, 1260, 'spoty.club/founding', { size: 32, fill: ON, anchor: 'middle' })}`;
+const INSTAGRAM = [BODY[0], BODY[1], igBoard, BODY[2], igCta].map((b, i) => frame(i + 1, b, 5));
 
 // Minimal multi-page PDF, one full-page image per slide (no extra dependencies).
 function pdf(images) {
@@ -102,12 +116,16 @@ function pdf(images) {
   return Buffer.concat(parts);
 }
 
-const out = path.join(ROOT, 'public', 'brand', 'social', 'carousel');
-fs.mkdirSync(out, { recursive: true });
-const images = slides.map((svg, i) => {
-  const img = new Resvg(svg, { fitTo: { mode: 'width', value: W }, font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: 'Sora' } }).render();
-  fs.writeFileSync(path.join(out, `slide-${i + 1}.png`), img.asPng());
-  return img;
-});
-fs.writeFileSync(path.join(out, 'SPOTY-carousel.pdf'), pdf(images));
-console.log('wrote', images.length, 'slides + SPOTY-carousel.pdf');
+function render(set, dir, pdfName) {
+  const out = path.join(ROOT, 'public', 'brand', 'social', dir);
+  fs.mkdirSync(out, { recursive: true });
+  const images = set.map((svg, i) => {
+    const img = new Resvg(svg, { fitTo: { mode: 'width', value: W }, font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: 'Sora' } }).render();
+    fs.writeFileSync(path.join(out, `slide-${i + 1}.png`), img.asPng());
+    return img;
+  });
+  if (pdfName) fs.writeFileSync(path.join(out, pdfName), pdf(images));
+  console.log('wrote', images.length, 'slides to', dir);
+}
+render(LINKEDIN, 'carousel', 'SPOTY-carousel.pdf');
+render(INSTAGRAM, 'carousel-instagram');
