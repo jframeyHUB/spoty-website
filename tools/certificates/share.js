@@ -51,19 +51,42 @@ const text = (x, y, str, { font = 'Sora', size = 30, weight = 600, fill = '#FFFF
 const bold = (inner, colour, w = 2) => `<g stroke="${colour}" stroke-width="${w}" stroke-linejoin="round">${inner}</g>`;
 
 // ---------- Link preview, 1200 x 630 ----------
-function og() {
+// Link preview, 1200 x 630. Everything important sits in the centre 630 x 630 square,
+// because WhatsApp/iMessage often crop previews to a square on phones.
+function ogBase(body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-<rect width="1200" height="630" fill="${NAVY}"/>
-${mark(930, -130, 900, GOLD, 0.07)}
-<rect width="1200" height="8" fill="${GOLD}"/>
-${mark(112, 70, 110)}
-${text(176, 120, 'SPOTY', { font: SERIF, size: 52, weight: 800, fill: GOLD, spacing: 4 })}
-${text(178, 152, 'SALES PERSON OF THE YEAR', { size: 15, fill: GOLD, spacing: 3 })}
-${text(72, 290, 'SALES PERSON OF THE YEAR 2027', { size: 24, fill: GOLD_LIGHT, spacing: 5 })}
-${headline({ x: 70, y: 400, size: 92 })}
-${text(72, 480, 'The global awards for salespeople.', { size: 34, fill: ON_NAVY })}
-${text(72, 560, 'spoty.club', { size: 30, fill: GOLD_LIGHT })}
+<defs><radialGradient id="ogbg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#1C4370"/><stop offset="1" stop-color="${NAVY}"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#ogbg)"/>
+${mark(60, 120, 560, GOLD, 0.07)}
+${mark(1140, 120, 560, GOLD, 0.07)}
+<rect width="1200" height="10" fill="${GOLD}"/>
+${body}
 </svg>`;
+}
+function centred2(y1, y2, size) {
+  // "Sell me this" / "~~pen~~ vote." on two centred lines
+  const f = 'Sora', w = 600;
+  const l1 = width('Sell me this', f, size, w);
+  const sp = width('a a', f, size, w) - width('aa', f, size, w) + size * 0.08;
+  const wp = width('pen', f, size, w), wv = width('vote.', f, size, w);
+  const x2 = 600 - (wp + sp + wv) / 2, xv = x2 + wp + sp, sy = y2 - size * 0.3;
+  const tt = (x, y, str, fill) => `<text x="${x}" y="${y}" font-family="${f}" font-size="${size}" font-weight="${w}" fill="${fill}">${str}</text>`;
+  return tt(600 - l1 / 2, y1, 'Sell me this', '#FFFFFF') + tt(x2, y2, 'pen', MUTED) + tt(xv, y2, 'vote.', GOLD_LIGHT)
+    + `<rect x="${x2 - size * 0.06}" y="${sy - size * 0.045}" width="${wp + size * 0.12}" height="${size * 0.09}" rx="${size * 0.03}" fill="${GOLD}" transform="rotate(-5 ${x2 + wp / 2} ${sy})"/>`;
+}
+const pill = (y, label, w = 300) => `<rect x="${600 - w / 2}" y="${y}" width="${w}" height="66" rx="33" fill="${GOLD}"/>${text(600, y + 45, label, { size: 32, fill: NAVY, anchor: 'middle' })}`;
+function og() {
+  return ogBase(`${mark(600, 34, 210)}
+${centred2(338, 425, 78)}
+${pill(470, 'spoty.club', 280)}
+${text(600, 590, 'SALES PERSON OF THE YEAR 2027', { size: 20, fill: GOLD_LIGHT, anchor: 'middle', spacing: 5 })}`);
+}
+function ogFounding() {
+  return ogBase(`${mark(600, 34, 210)}
+${text(600, 300, 'BECOME A', { size: 26, fill: GOLD_LIGHT, anchor: 'middle', spacing: 8 })}
+${bold(text(600, 382, 'Founding Member', { font: SERIF, size: 62, weight: 800, anchor: 'middle' }), '#FFFFFF', 2)}
+${text(600, 436, 'First 1,000 only · Gold badge for life', { size: 26, fill: ON_NAVY, anchor: 'middle' })}
+${pill(480, 'spoty.club/founding', 380)}`);
 }
 
 // ---------- Generic LinkedIn banner, 1584 x 396 (left 500px kept clear for the profile photo) ----------
@@ -129,6 +152,7 @@ ${text(150, 900, 'spoty.club', { size: 40, fill: ON_NAVY })}
 const png = (svg, w) => new Resvg(svg, { ...opts, fitTo: { mode: 'width', value: w } }).render().asPng();
 fs.mkdirSync(path.join(ROOT, 'public', 'assets', 'share'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'og.png'), png(og(), 1200));
+fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'og-founding.png'), png(ogFounding(), 1200));
 fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'share', 'spoty-linkedin-banner.png'), png(banner(), 1584));
 fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'share', 'spoty-post.png'), png(post(), 1080));
 fs.mkdirSync(path.join(ROOT, 'public', 'brand', 'social'), { recursive: true });

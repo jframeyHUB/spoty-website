@@ -7,7 +7,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Become a Founding Member',
   description: 'Invite 3 salespeople to SPOTY and become a Founding Member: a gold badge on your profile for life. First 1,000 only.',
-  openGraph: { title: 'Become a SPOTY Founding Member', description: 'Invite 3 salespeople. Gold badge for life. First 1,000 only.' }
+  openGraph: {
+    title: 'Become a SPOTY Founding Member', description: 'Invite 3 salespeople. Gold badge for life. First 1,000 only.', url: 'https://www.spoty.club/founding',
+    images: [{ url: '/assets/og-founding.png?v=1', width: 1200, height: 630, alt: 'Become a SPOTY Founding Member. First 1,000 only.' }]
+  },
+  twitter: { card: 'summary_large_image', images: ['/assets/og-founding.png?v=1'] }
 };
 
 type Recruiter = { rank: number; first_name: string; invites: number; founding: boolean };
