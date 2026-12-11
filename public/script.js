@@ -65,6 +65,7 @@ const OPENED = Date.now(); // used to spot bots that submit instantly
       button.textContent = 'Joining…';
       try {
         const token = window.spotyHuman ? await window.spotyHuman.token(widget) : '';
+        if (window.spotyHuman && !token) { show('Please tick “Verify you are human”, then press the button again.', 'err'); return; }
         const res = await fetch('/api/waitlist', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

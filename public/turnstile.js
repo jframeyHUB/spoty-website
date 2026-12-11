@@ -10,9 +10,11 @@
     s.async = true; s.defer = true;
     document.head.appendChild(s);
   });
+  var boxes = {};
+  var el = function (id) { return boxes[id]; };
   window.spotyHuman = {
     mount: function (el) {
-      return ready.then(function (ts) { return ts.render(el, { sitekey: SITE_KEY, appearance: 'interaction-only', size: 'flexible', theme: 'light' }); });
+      return ready.then(function (ts) { var id = ts.render(el, { sitekey: SITE_KEY, appearance: 'interaction-only', size: 'flexible', theme: 'light' }); boxes[id] = el; return id; });
     },
     // Wait up to 8 seconds for a token; returns '' if the check couldn't finish.
     token: function (idPromise) {
@@ -23,7 +25,7 @@
           (function poll() {
             var t = ts.getResponse(id);
             if (t) return resolve(t);
-            if (++tries > 80) return resolve('');
+            if (++tries > 80 || (tries > 15 && el(id) && el(id).offsetHeight > 0)) return resolve('');
             setTimeout(poll, 100);
           })();
         });

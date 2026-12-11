@@ -37,6 +37,7 @@ export default function FoundingSignup() {
     try {
       const h = human();
       const token = h && widget.current ? await h.token(widget.current) : '';
+      if (h && widget.current && !token) { setError('Please tick “Verify you are human”, then press the button again.'); setBusy(false); return; }
       const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), first_name: first.trim(), ref, t: OPENED, token }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok || !d.code) setError(d.error || 'Something went wrong. Please try again.');
