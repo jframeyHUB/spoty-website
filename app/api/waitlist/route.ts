@@ -21,7 +21,11 @@ const DISPOSABLE = new Set(('mailinator.com guerrillamail.com guerrillamail.net 
   'burnermail.io inboxkitten.com mail.tm mailpoof.com 33mail.com discard.email spambox.us example.com example.org example.net test.com').split(' '));
 // Keyboard mash and placeholder names.
 const JUNK_NAME = /^(test|testing|asdf\w*|qwerty\w*|zxcv\w*|aaa+|xxx+|abc|abcd|none|na|n\/a|fake|name|first ?name|nobody|anon|anonymous|hello|hi|me|user|admin|[^a-z\u00c0-\u024f\u0400-\u04ff\u0600-\u06ff\u4e00-\u9fff]+)$/i;
-const isJunkName = (n: string) => !!n && (JUNK_NAME.test(n) || /(.)\1{3,}/i.test(n) || /[bcdfghjklmnpqrstvwxz]{6,}/i.test(n));
+// Random strings from bots ("Hdzmaxr"): 4+ consonants in a row, after folding real letter pairs
+// (sch, ght, th, ch, tz, Polish rz/cz/sz…) into one sound, never happens in real names.
+const CLUSTERS = /sch|tch|ght|ch|sh|th|ph|ck|wr|kn|rz|cz|sz|tz|ll|nn|ss|tt|rr/g;
+const oddCluster = (n: string) => /[bcdfghjklmnpqrstvwxz]{4,}/.test(n.toLowerCase().replace(CLUSTERS, 'x'));
+const isJunkName = (n: string) => !!n && (JUNK_NAME.test(n) || /(.)\1{3,}/i.test(n) || oddCluster(n));
 
 // Does this domain actually receive email? Unknown domains are rejected; DNS hiccups let the sign-up through.
 async function domainTakesMail(domain: string) {
@@ -51,8 +55,9 @@ export async function POST(req: Request) {
   if (body.company_site) return json({ ok: true }); // honeypot
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ ok: false, error: 'Please enter a valid email address.' }, 400);
   // Bots submit the form instantly; people take a few seconds.
-  const openedMs = Number(body.t || 0);
-  if (openedMs && Date.now() - openedMs < 2500) return json({ ok: true });
+  // Our forms send the time the page opened; a missing or impossible value means a script, not a person.
+  const openedMs = Number(body.t || 0), age = Date.now() - openedMs;
+  if (!openedMs || age < 2500 || age > 86_400_000) return json({ ok: true });
   const domain = email.split('@')[1];
   if (DISPOSABLE.has(domain)) return json({ ok: false, error: 'Please use your real email address. Temporary inboxes can\'t confirm a spot.' }, 400);
   if (isJunkName(firstName)) return json({ ok: false, error: 'Please enter your real first name. Founding Members are listed by first name.' }, 400);

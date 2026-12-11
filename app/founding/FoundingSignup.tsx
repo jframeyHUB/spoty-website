@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import ShareLink from '@/components/ShareLink';
 
 // Join the waitlist from the Founding Members page and get your invite link straight away.
+const OPENED = typeof window === 'undefined' ? 0 : Date.now(); // spots bots that post instantly
+
 export default function FoundingSignup() {
   const [first, setFirst] = useState('');
   const [email, setEmail] = useState('');
@@ -25,7 +27,7 @@ export default function FoundingSignup() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Please enter a valid email address.');
     setBusy(true);
     try {
-      const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), first_name: first.trim(), ref }) });
+      const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), first_name: first.trim(), ref, t: OPENED }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok || !d.code) setError(d.error || 'Something went wrong. Please try again.');
       else setResult(d);
