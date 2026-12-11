@@ -15,7 +15,7 @@ const OPENED = Date.now(); // used to spot bots that submit instantly
     const link = `https://spoty.club/?ref=${data.code}`;
     const text = encodeURIComponent(`I've just joined SPOTY, the Sales Person of the Year awards. Get on the list: ${link}`);
     const head = data.confirmed === false
-      ? (data.existing ? "You're already on the list. <b>Confirm your email</b> (we've re-sent the link) so your invites count." : "You're in! <b>Check your inbox and confirm your email</b>, so your spot and your invites count.")
+      ? (data.existing ? "You're nearly in. <b>Confirm your email</b> with the link we sent you (check spam too), so your spot and your invites count." : "Nearly there! <b>Check your inbox and click the link to confirm your email.</b> Your spot, and your invites, only count once you do.")
       : (data.existing ? "You're already on the list." : "You're in! Check your inbox for your welcome email.");
     const progress = data.founding
       ? "<b>You're a Founding Member.</b> Keep inviting to climb the top recruiters board."

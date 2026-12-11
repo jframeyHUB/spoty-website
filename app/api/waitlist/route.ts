@@ -1,17 +1,17 @@
 // Waitlist sign-up.
 // 1. Rate limits: max sign-ups per network per hour, and at most one reminder email per address per day.
 // 2. Records the sign-up in Supabase with a personal invite code. Invites only count once the person confirms their email.
-// 3. Adds the email to Resend (Contacts → Waitlist segment).
-// 4. Emails: welcome with "Confirm my spot" + invite link + team notification for new people; a reminder for repeat sign-ups.
+// 3. Double opt-in: new people get only a "Confirm your email" message. The welcome email, the Resend
+//    mailing list and the team notification happen in /api/confirm once they click.
 // Needs RESEND_API_KEY, RESEND_SEGMENT_ID and SUPABASE_SECRET_KEY.
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { promises as dns } from 'dns';
-import { welcomeEmail, alreadyEmail, notifyEmail, sendEmail, SITE } from '@/lib/email';
+import { alreadyEmail, confirmEmail, sendEmail, SITE } from '@/lib/email';
+import { addToMailingList } from '@/lib/resend-contact';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const API = 'https://api.resend.com';
 const json = (body: object, status = 200) => NextResponse.json(body, { status });
 const FAIL = { ok: false, error: 'Something went wrong. Please try again.' };
 // Throwaway inbox services: people use these to dodge confirmation.
@@ -96,8 +96,6 @@ export async function POST(req: Request) {
     if (allowed === false) return json({ ok: false, error: 'Too many sign-ups from this network. Please try again in an hour.' }, 429);
   }
 
-  const auth = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
-  const post = (path: string, payload?: object) => fetch(API + path, { method: 'POST', headers: auth, body: payload ? JSON.stringify(payload) : undefined });
   const sendAll = async (mails: object[]) => {
     const sent = await Promise.allSettled(mails.map((m) => sendEmail(key, m)));
     sent.filter((s) => s.status === 'rejected').forEach((s) => console.error('Email error', (s as PromiseRejectedResult).reason));
@@ -114,45 +112,31 @@ export async function POST(req: Request) {
     const invite = joined ? { code: joined.ref_code, invites: joined.invites, founding: joined.founding } : null;
     const confirmUrl = joined && !joined.confirmed ? `${SITE}/api/confirm?t=${joined.confirm_token}` : null;
 
-    // 3. Resend contact. Resend happily "creates" a contact that already exists, so look them up first.
-    const lookup = await fetch(`${API}/contacts/${encodeURIComponent(email)}`, { headers: auth });
-    const inResend = lookup.ok;
-    if (lookup.status === 404) {
-      const created = await post('/contacts', { email, first_name: firstName || undefined, unsubscribed: false, segments: [{ id: segment }] });
-      if (!created.ok) { console.error('Resend create error', created.status, await created.text()); if (!joined) return json(FAIL, 502); }
-    } else if (inResend) {
-      const contact = await lookup.json().catch(() => ({}));
-      if (contact.unsubscribed) {
-        await fetch(`${API}/contacts/${encodeURIComponent(email)}`, { method: 'PATCH', headers: auth, body: JSON.stringify({ unsubscribed: false }) }).catch((e) => console.error('Resubscribe error', e));
-      }
-      const added = await post(`/contacts/${encodeURIComponent(email)}/segments/${encodeURIComponent(segment)}`);
-      if (!added.ok) console.error('Resend segment note', added.status, await added.text());
-    } else {
-      console.error('Resend lookup error', lookup.status, await lookup.text());
-      if (!joined) return json(FAIL, 502);
-    }
+    if (!joined) return json(FAIL, 502);
 
-    // 4. Emails.
-    const isNew = joined ? !joined.existing && !inResend : !inResend;
+    // 3. Double opt-in. Until someone clicks the confirm link they only ever get the short "Confirm your email"
+    //    message: no welcome email, no mailing list, no notification. Bots and mistyped addresses stop here.
     const own = email === (process.env.NOTIFY_EMAIL || 'sales@spoty.club');
+    const isNew = !joined.existing;
+    // Repeat sign-ups: at most one email per address per day, so nobody can flood someone else's inbox.
+    let mayEmail = isNew || own;
+    if (!mayEmail && db) {
+      const { data: allowed } = await db.rpc('hit_rate_limit', { p_key: 'mail:' + email, p_limit: 1, p_window_seconds: 86400 });
+      mayEmail = allowed !== false;
+    }
     const mails: object[] = [];
-    if (isNew) {
-      mails.push(welcomeEmail(email, invite, confirmUrl), notifyEmail(email));
+    if (!joined.confirmed) {
+      if (mayEmail && confirmUrl) mails.push(confirmEmail(email, confirmUrl, joined.first_name || firstName || null));
     } else {
-      // Repeat sign-up: at most one reminder per address per day, so nobody can flood someone else's inbox.
-      let mayEmail = true;
-      if (db && !own) {
-        const { data: allowed } = await db.rpc('hit_rate_limit', { p_key: 'mail:' + email, p_limit: 1, p_window_seconds: 86400 });
-        mayEmail = allowed !== false;
-      }
-      if (mayEmail) mails.push(alreadyEmail(email, invite, confirmUrl));
-      if (own) mails.push(welcomeEmail(email, invite, confirmUrl)); // our own inbox gets both, to preview changes
+      // Already confirmed: make sure they're on the mailing list, and remind them they're in.
+      await addToMailingList(key, segment, email, joined.first_name).catch((e) => console.error('Resend contact error', e));
+      if (mayEmail) mails.push(alreadyEmail(email, invite, null));
     }
     await sendAll(mails);
 
     return json({
       ok: true, existing: !isNew, code: invite?.code || null, invites: invite?.invites || 0,
-      founding: invite?.founding || false, confirmed: joined ? joined.confirmed : true
+      founding: invite?.founding || false, confirmed: joined.confirmed
     });
   } catch (err) {
     console.error('Waitlist error', err);
