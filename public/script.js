@@ -1,3 +1,4 @@
+const OPENED = Date.now(); // used to spot bots that submit instantly
 // Waitlist sign-up: posts to /api/waitlist, then shows the person their own invite link.
 (function () {
   // Remember who invited this visitor (spoty.club/?ref=code), even if they sign up later.
@@ -62,7 +63,7 @@
         const res = await fetch('/api/waitlist', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, first_name: nameInput ? nameInput.value.trim() : '', ref, company_site: form.company_site.value })
+          body: JSON.stringify({ email, first_name: nameInput ? nameInput.value.trim() : '', ref, company_site: form.company_site.value, t: OPENED })
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {

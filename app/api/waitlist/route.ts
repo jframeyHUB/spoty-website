@@ -6,6 +6,7 @@
 // Needs RESEND_API_KEY, RESEND_SEGMENT_ID and SUPABASE_SECRET_KEY.
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { promises as dns } from 'dns';
 import { welcomeEmail, alreadyEmail, notifyEmail, sendEmail, SITE } from '@/lib/email';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
@@ -13,6 +14,31 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const API = 'https://api.resend.com';
 const json = (body: object, status = 200) => NextResponse.json(body, { status });
 const FAIL = { ok: false, error: 'Something went wrong. Please try again.' };
+// Throwaway inbox services: people use these to dodge confirmation.
+const DISPOSABLE = new Set(('mailinator.com guerrillamail.com guerrillamail.net sharklasers.com grr.la 10minutemail.com 10minutemail.net temp-mail.org tempmail.com tempmail.net ' +
+  'tempmailo.com tempr.email yopmail.com yopmail.net getnada.com nada.email dispostable.com trashmail.com trashmail.de mailnesia.com maildrop.cc ' +
+  'throwawaymail.com fakeinbox.com emailondeck.com mintemail.com mohmal.com spamgourmet.com mailcatch.com moakt.com tmail.ws tmpmail.org tmpmail.net ' +
+  'burnermail.io inboxkitten.com mail.tm mailpoof.com 33mail.com discard.email spambox.us example.com example.org example.net test.com').split(' '));
+// Keyboard mash and placeholder names.
+const JUNK_NAME = /^(test|testing|asdf\w*|qwerty\w*|zxcv\w*|aaa+|xxx+|abc|abcd|none|na|n\/a|fake|name|first ?name|nobody|anon|anonymous|hello|hi|me|user|admin|[^a-z\u00c0-\u024f\u0400-\u04ff\u0600-\u06ff\u4e00-\u9fff]+)$/i;
+const isJunkName = (n: string) => !!n && (JUNK_NAME.test(n) || /(.)\1{3,}/i.test(n) || /[bcdfghjklmnpqrstvwxz]{6,}/i.test(n));
+
+// Does this domain actually receive email? Unknown domains are rejected; DNS hiccups let the sign-up through.
+async function domainTakesMail(domain: string) {
+  const timeout = new Promise<'timeout'>((r) => setTimeout(() => r('timeout'), 2500));
+  try {
+    const mx = await Promise.race([dns.resolveMx(domain), timeout]);
+    if (mx === 'timeout') return true;
+    return mx.some((m) => m.exchange && m.exchange !== '.');
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === 'ENODATA') { // no MX record: mail falls back to the A record
+      try { return (await dns.resolve4(domain)).length > 0; } catch { return false; }
+    }
+    return code !== 'ENOTFOUND';
+  }
+}
+
 const SIGNUPS_PER_HOUR = 20; // generous enough for a whole sales team on one office network
 
 type Joined = { ref_code: string; first_name: string | null; existing: boolean; invites: number; founding: boolean; confirmed: boolean; confirm_token: string };
@@ -24,6 +50,13 @@ export async function POST(req: Request) {
   const ref = String(body.ref || '').trim().toLowerCase();
   if (body.company_site) return json({ ok: true }); // honeypot
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ ok: false, error: 'Please enter a valid email address.' }, 400);
+  // Bots submit the form instantly; people take a few seconds.
+  const openedMs = Number(body.t || 0);
+  if (openedMs && Date.now() - openedMs < 2500) return json({ ok: true });
+  const domain = email.split('@')[1];
+  if (DISPOSABLE.has(domain)) return json({ ok: false, error: 'Please use your real email address. Temporary inboxes can\'t confirm a spot.' }, 400);
+  if (isJunkName(firstName)) return json({ ok: false, error: 'Please enter your real first name. Founding Members are listed by first name.' }, 400);
+  if (!(await domainTakesMail(domain))) return json({ ok: false, error: `We can't find "${domain}". Please check your email address.` }, 400);
 
   const key = process.env.RESEND_API_KEY;
   const segment = process.env.RESEND_SEGMENT_ID;
