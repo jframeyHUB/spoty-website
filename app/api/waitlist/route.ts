@@ -43,6 +43,24 @@ async function domainTakesMail(domain: string) {
   }
 }
 
+// Cloudflare Turnstile check. Skipped until TURNSTILE_SECRET_KEY is set in Vercel.
+async function isHuman(token: string, ip: string) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST', body: new URLSearchParams({ secret, response: token, remoteip: ip })
+    });
+    const d = await r.json();
+    if (!d.success) console.warn('Turnstile failed', d['error-codes']);
+    return !!d.success;
+  } catch (e) {
+    console.error('Turnstile unreachable', e);
+    return true; // never lock real people out because Cloudflare had a blip
+  }
+}
+
 const SIGNUPS_PER_HOUR = 20; // generous enough for a whole sales team on one office network
 
 type Joined = { ref_code: string; first_name: string | null; existing: boolean; invites: number; founding: boolean; confirmed: boolean; confirm_token: string };
@@ -58,6 +76,8 @@ export async function POST(req: Request) {
   // Our forms send the time the page opened; a missing or impossible value means a script, not a person.
   const openedMs = Number(body.t || 0), age = Date.now() - openedMs;
   if (!openedMs || age < 2500 || age > 86_400_000) return json({ ok: true });
+  const clientIp = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
+  if (!(await isHuman(String(body.token || ''), clientIp))) return json({ ok: false, error: "We couldn't check you're human. Please refresh the page and try again." }, 400);
   const domain = email.split('@')[1];
   if (DISPOSABLE.has(domain)) return json({ ok: false, error: 'Please use your real email address. Temporary inboxes can\'t confirm a spot.' }, 400);
   if (isJunkName(firstName)) return json({ ok: false, error: 'Please enter your real first name. Founding Members are listed by first name.' }, 400);

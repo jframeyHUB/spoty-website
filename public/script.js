@@ -43,6 +43,10 @@ const OPENED = Date.now(); // used to spot bots that submit instantly
     const input = form.querySelector('input[type="email"]');
     const nameInput = form.querySelector('input[name="first_name"]');
     const original = status.innerHTML;
+    const box = document.createElement('div');
+    box.className = 'human-check';
+    status.parentNode.insertBefore(box, status);
+    const widget = window.spotyHuman ? window.spotyHuman.mount(box) : Promise.resolve(null);
 
     const show = (html, cls) => {
       status.innerHTML = html;
@@ -60,10 +64,11 @@ const OPENED = Date.now(); // used to spot bots that submit instantly
       button.disabled = true;
       button.textContent = 'Joining…';
       try {
+        const token = window.spotyHuman ? await window.spotyHuman.token(widget) : '';
         const res = await fetch('/api/waitlist', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, first_name: nameInput ? nameInput.value.trim() : '', ref, company_site: form.company_site.value, t: OPENED })
+          body: JSON.stringify({ email, first_name: nameInput ? nameInput.value.trim() : '', ref, company_site: form.company_site.value, t: OPENED, token })
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
@@ -78,6 +83,7 @@ const OPENED = Date.now(); // used to spot bots that submit instantly
       } catch (err) {
         show('Something went wrong. Please try again.', 'err');
       } finally {
+        if (window.spotyHuman) window.spotyHuman.reset(widget);
         button.disabled = false;
         button.textContent = 'Get early access';
         if (!status.textContent) status.innerHTML = original;

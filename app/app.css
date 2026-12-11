@@ -295,3 +295,6 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .fm-tile-next .fm-tile-mark { opacity: 0.45; }
 .fm-logo-av { background: var(--navy); }
 .fm-logo-av img { width: 58%; height: auto; display: block; }
+
+.human-check:empty { display: none; }
+.human-check { margin: 4px 0; }

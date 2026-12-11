@@ -1,5 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Script from 'next/script';
+
+type Human = { mount: (el: HTMLElement) => Promise<string>; token: (id: Promise<string>) => Promise<string>; reset: (id: Promise<string>) => void };
+const human = () => (typeof window === 'undefined' ? undefined : (window as unknown as { spotyHuman?: Human }).spotyHuman);
 import ShareLink from '@/components/ShareLink';
 
 // Join the waitlist from the Founding Members page and get your invite link straight away.
@@ -12,6 +16,10 @@ export default function FoundingSignup() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<{ code: string; invites: number; founding: boolean; existing: boolean; confirmed?: boolean } | null>(null);
   const [ref, setRef] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  const widget = useRef<Promise<string> | null>(null);
+  const mountHuman = () => { const h = human(); if (h && box.current && !widget.current) widget.current = h.mount(box.current); };
+  useEffect(mountHuman, []);
 
   useEffect(() => {
     try {
@@ -27,13 +35,17 @@ export default function FoundingSignup() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Please enter a valid email address.');
     setBusy(true);
     try {
-      const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), first_name: first.trim(), ref, t: OPENED }) });
+      const h = human();
+      const token = h && widget.current ? await h.token(widget.current) : '';
+      const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), first_name: first.trim(), ref, t: OPENED, token }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok || !d.code) setError(d.error || 'Something went wrong. Please try again.');
       else setResult(d);
     } catch {
       setError('Something went wrong. Please try again.');
     }
+    const h2 = human();
+    if (h2 && widget.current) h2.reset(widget.current);
     setBusy(false);
   }
 
@@ -57,6 +69,8 @@ export default function FoundingSignup() {
         <input className="input" style={{ flex: '1 1 140px' }} value={first} onChange={(e) => setFirst(e.target.value)} placeholder="First name" autoComplete="given-name" maxLength={40} aria-label="First name" />
         <input className="input" style={{ flex: '2 1 220px' }} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" autoComplete="email" aria-label="Email" />
       </div>
+      <Script src="/turnstile.js" strategy="afterInteractive" onReady={mountHuman} />
+      <div ref={box} className="human-check" />
       {error ? <p className="alert alert-err" role="alert">{error}</p> : null}
       <button className="btn btn-gold btn-block" disabled={busy}>{busy ? 'Joining…' : 'Get my invite link'}</button>
       <p className="soft small" style={{ textAlign: 'center' }}>Free. Already on the list? Enter the same email to get your link. Founding Members are listed by first name on this page. <a href="/privacy">Privacy</a></p>

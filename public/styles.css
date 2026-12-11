@@ -328,3 +328,6 @@ details p { margin-top: 10px; color: var(--muted); }
 
 .awards-rule { margin-top: 24px; font-size: 15px; color: var(--muted); max-width: 70ch; }
 .awards-rule b { color: var(--ink); }
+
+.human-check:empty { display: none; }
+.human-check { margin: 6px 0; }
