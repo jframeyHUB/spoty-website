@@ -43,5 +43,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Skip static files, the marketing homepage and the email/waitlist API.
-  matcher: ['/((?!_next/|assets/|brand/|api/|favicon.ico|home.html|privacy.html|styles.css|script.js|leaderboard.js|$).*)']
+  matcher: ['/((?!_next/|assets/|brand/|api/|favicon.ico|home.html|privacy.html|styles.css|script.js|turnstile.js|leaderboard.js|$).*)']
 };
