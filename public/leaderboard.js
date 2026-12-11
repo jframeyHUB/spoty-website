@@ -25,14 +25,15 @@
     nina: ['#F3D3BC', '#D8B26A', 'long', '#EEF3F8', '#0B7A5A'],
     jack: ['#EFC3A2', '#7A2E14', 'short', '#E6F1FF', '#3E4C61'],
     maya: ['#B9825A', '#1D1411', 'bun', '#FFF0E3', '#0F2742'],
-    kai: ['#E4BC93', '#141414', 'short', '#FBF1D9', '#1F66D9']
+    kai: ['#E4BC93', '#141414', 'short', '#FBF1D9', '#1F66D9'],
+    mike: ['#F1C7A6', '#3B2416', 'short', '#FBF1D9', '#0F2742']
   };
 
   const BOARDS = {
     global: {
       label: 'Global', prize: 'The Wolf',
       people: [
-        ['mei', 'Mei Tan', 'Head of Sales · Fintech', 'sg', 248],
+        ['mike', 'Mike Reece', 'Head of Sales', 'gb', 248],
         ['daniel', 'Daniel Hughes', 'Field Sales Manager', 'gb', 231],
         ['nina', 'Nina Becker', 'Enterprise Sales · SaaS', 'de', 197],
         ['arjun', 'Arjun Mehta', 'Regional Sales Director', 'in', 176]
@@ -41,6 +42,7 @@
     national: {
       label: 'United Kingdom', prize: 'President · UK',
       people: [
+        ['mike', 'Mike Reece', 'Head of Sales', 'gb', 248],
         ['daniel', 'Daniel Hughes', 'Field Sales Manager · Manchester', 'gb', 231],
         ['grace', 'Grace Okoro', 'SaaS Sales · London', 'gb', 214],
         ['ben', 'Ben Carter', 'Car Sales · Leeds', 'gb', 188],

@@ -14,7 +14,7 @@ const { Resvg } = require('@resvg/resvg-js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const FONTS = ['bodoni800.ttf', 'bodoni700.ttf', 'bodoni600italic.ttf', 'sora600.ttf'].map((f) => path.join(__dirname, 'fonts', f));
-const MARK = fs.readFileSync(path.join(ROOT, 'assets', 'spoty-mark.svg'), 'utf8');
+const MARK = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'spoty-mark.svg'), 'utf8');
 
 const SERIF = "'Bodoni Moda 48pt', 'Bodoni Moda', Didot, serif";
 
@@ -175,11 +175,11 @@ function write(outDir, entry) {
 
 const SAMPLES = [
   {
-    slug: 'sample-the-wolf', type: 'gold', name: 'Mei Tan', award: 'The Wolf',
+    slug: 'sample-the-wolf', type: 'gold', name: 'Mike Reece', award: 'The Wolf',
     kind: 'wolf',
-    details: '1,204 votes · Head of Sales, Fintech · Singapore',
+    details: '1,204 votes · Head of Sales · United Kingdom',
     awarded: 'Awarded January 2028', number: 'SPOTY-2027-W-0001', verify: 'spoty.club/verify/W0001',
-    badgeTitle: 'The Wolf', badgeLine: 'SALES PERSON OF THE YEAR', bannerTitle: 'The Wolf · SPOTY 2027', bannerLine: 'Mei Tan · Sales Person of the Year · spoty.club'
+    badgeTitle: 'The Wolf', badgeLine: 'SALES PERSON OF THE YEAR', bannerTitle: 'The Wolf · SPOTY 2027', bannerLine: 'Mike Reece · Sales Person of the Year · spoty.club'
   },
   {
     slug: 'sample-president-uk', type: 'gold', name: 'Daniel Hughes', award: 'President · United Kingdom',
@@ -199,7 +199,7 @@ const SAMPLES = [
 
 const [arg, out] = process.argv.slice(2);
 if (arg === 'samples') {
-  SAMPLES.forEach((e) => write(path.join(ROOT, 'brand', 'certificates'), e));
+  SAMPLES.forEach((e) => write(path.join(ROOT, 'public', 'brand', 'certificates'), e));
 } else if (arg) {
   JSON.parse(fs.readFileSync(arg, 'utf8')).forEach((e) => write(out || '.', e));
 } else {

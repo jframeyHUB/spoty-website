@@ -69,7 +69,7 @@ ${[['Your brand on every SPOTY leaderboard', 'world, country and age'], ['“The
 <rect x="960" y="300" width="540" height="10" rx="5" fill="${GOLD}"/>
 ${t(995, 355, 'SPOTY 2027 · GLOBAL', { size: 18, fill: '#6B4E00', sp: 3 })}
 ${t(995, 398, 'Leaderboard', { size: 34, fill: NAVY })}
-${[['Mei Tan', 248, '#E2A925'], ['Daniel Hughes', 231, '#C3CCD8'], ['Nina Becker', 197, '#C98451'], ['Arjun Mehta', 176, '#E2E5E9']].map(([n, v, c], i) => {
+${[['Mike Reece', 248, '#E2A925'], ['Daniel Hughes', 231, '#C3CCD8'], ['Nina Becker', 197, '#C98451'], ['Arjun Mehta', 176, '#E2E5E9']].map(([n, v, c], i) => {
   const y = 460 + i * 78;
   return `<circle cx="1018" cy="${y}" r="20" fill="${c}"/>${t(1018, y + 8, i + 1, { size: 20, fill: NAVY, a: 'middle' })}
 <circle cx="1080" cy="${y}" r="26" fill="#DCE4EF"/>${t(1080, y + 8, n.split(' ').map((p) => p[0]).join(''), { size: 18, fill: NAVY, a: 'middle' })}
