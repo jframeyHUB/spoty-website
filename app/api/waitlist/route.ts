@@ -44,20 +44,27 @@ async function domainTakesMail(domain: string) {
 }
 
 // Cloudflare Turnstile check. Skipped until TURNSTILE_SECRET_KEY is set in Vercel.
-async function isHuman(token: string, ip: string) {
+// Hard fail only when the pass is missing or forged (what bots send). A real pass that Cloudflare turns down
+// for an innocent reason (expired, used twice, Cloudflare hiccup) is let through: double opt-in still means
+// nothing reaches the mailing list until the person clicks the confirm link.
+const BOT_CODES = new Set(['missing-input-response', 'invalid-input-response']);
+async function humanCheck(token: string, ip: string): Promise<{ ok: boolean; code?: string }> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
-  if (!token) return false;
+  if (!secret) return { ok: true };
+  if (!token) return { ok: false, code: 'no-pass' };
   try {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST', body: new URLSearchParams({ secret, response: token, remoteip: ip })
     });
     const d = await r.json();
-    if (!d.success) console.warn('Turnstile failed', d['error-codes']);
-    return !!d.success;
+    if (d.success) return { ok: true };
+    const codes: string[] = d['error-codes'] || [];
+    console.warn('Turnstile said no', codes.join(','));
+    if (codes.length && codes.every((c) => !BOT_CODES.has(c))) return { ok: true };
+    return { ok: false, code: codes[0] || 'rejected' };
   } catch (e) {
     console.error('Turnstile unreachable', e);
-    return true; // never lock real people out because Cloudflare had a blip
+    return { ok: true }; // never lock real people out because Cloudflare had a blip
   }
 }
 
@@ -77,7 +84,8 @@ export async function POST(req: Request) {
   const openedMs = Number(body.t || 0), age = Date.now() - openedMs;
   if (!openedMs || age < 2500 || age > 86_400_000) return json({ ok: true });
   const clientIp = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
-  if (!(await isHuman(String(body.token || ''), clientIp))) return json({ ok: false, error: "We couldn't check you're human. Please refresh the page and try again." }, 400);
+  const human = await humanCheck(String(body.token || ''), clientIp);
+  if (!human.ok) return json({ ok: false, error: `We couldn't check you're human. Please refresh the page and try again. Still stuck? Email sales@spoty.club and we'll add you. (code: ${human.code})` }, 400);
   const domain = email.split('@')[1];
   if (DISPOSABLE.has(domain)) return json({ ok: false, error: 'Please use your real email address. Temporary inboxes can\'t confirm a spot.' }, 400);
   if (isJunkName(firstName)) return json({ ok: false, error: 'Please enter your real first name. Founding Members are listed by first name.' }, 400);

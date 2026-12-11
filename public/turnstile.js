@@ -14,7 +14,7 @@
   var el = function (id) { return boxes[id]; };
   window.spotyHuman = {
     mount: function (el) {
-      return ready.then(function (ts) { var id = ts.render(el, { sitekey: SITE_KEY, appearance: 'interaction-only', size: 'flexible', theme: 'light' }); boxes[id] = el; return id; });
+      return ready.then(function (ts) { var id = ts.render(el, { sitekey: SITE_KEY, appearance: 'interaction-only', size: 'flexible', theme: 'light', retry: 'auto', 'refresh-expired': 'auto', 'error-callback': function () { setTimeout(function () { try { ts.reset(id); } catch (e) {} }, 1500); } }); boxes[id] = el; return id; });
     },
     // Wait up to 8 seconds for a token; returns '' if the check couldn't finish.
     token: function (idPromise) {
