@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 
 // A QR code for the member's vote link: shown on screen, and downloadable as a branded card
@@ -16,6 +16,14 @@ function matrix(url: string) {
 
 export default function VoteQR({ url, name }: { url: string; name: string }) {
   const [busy, setBusy] = useState(false);
+  const [big, setBig] = useState(false); // full-screen QR for someone to scan off your phone
+  useEffect(() => {
+    if (!big) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false); };
+    document.addEventListener('keydown', esc);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = ''; };
+  }, [big]);
   const { n, dark } = useMemo(() => matrix(url), [url]);
   const path = useMemo(() => {
     let d = '';
@@ -64,11 +72,30 @@ export default function VoteQR({ url, name }: { url: string; name: string }) {
 
   return (
     <div className="stack" style={{ gap: 10, alignItems: 'center' }}>
-      <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} width={180} height={180} role="img" aria-label={`QR code for ${short}`} style={{ background: '#fff', borderRadius: 12, border: '1px solid #E2E5E9' }} shapeRendering="crispEdges">
-        <path d={path} fill={NAVY} />
-      </svg>
-      <p className="soft small" style={{ textAlign: 'center' }}>Show this on your phone or print it. Anyone who scans it can vote for you, free.</p>
+      <button type="button" className="qr-tap" onClick={() => setBig(true)} aria-label="Show QR code full screen">
+        <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} width={180} height={180} role="img" aria-label={`QR code for ${short}`} shapeRendering="crispEdges">
+          <path d={path} fill={NAVY} />
+        </svg>
+        <span className="qr-tap-hint">Tap to enlarge</span>
+      </button>
+      <p className="soft small" style={{ textAlign: 'center' }}>Tap the code to fill your screen, then let people scan it. Anyone who scans it can vote for you, free.</p>
       <button type="button" className="btn btn-line btn-sm" onClick={download} disabled={busy}>{busy ? 'Making…' : 'Download QR card'}</button>
+      {big ? (
+        <div className="qr-full" role="dialog" aria-modal="true" aria-label={`Vote for ${name}: scan this QR code`} onClick={() => setBig(false)}>
+          <button type="button" className="qr-full-x" aria-label="Close" onClick={() => setBig(false)}>×</button>
+          <p className="qr-full-eyebrow">Sales Person of the Year 2027</p>
+          <h2 className="qr-full-name">Vote for {name}</h2>
+          <div className="qr-full-code">
+            <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label={`QR code for ${short}`} shapeRendering="crispEdges">
+              <rect x={-2} y={-2} width={n + 4} height={n + 4} fill="#fff" />
+              <path d={path} fill={NAVY} />
+            </svg>
+          </div>
+          <p className="qr-full-cta">Scan to vote. It's free.</p>
+          <p className="qr-full-url">{short}</p>
+          <p className="qr-full-close">Tap anywhere to close</p>
+        </div>
+      ) : null}
     </div>
   );
 }
