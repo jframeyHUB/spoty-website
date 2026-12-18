@@ -21,7 +21,8 @@ export default function AppShell({ profile, unread = 0, children }: { profile: P
               </Link>
             </>
           ) : (
-            <div style={{ marginLeft: 'auto' }}>
+            <div className="topbar-auth">
+              <Link href="/login" className="topbar-signin">Sign in</Link>
               <Link href="/login" className="btn btn-gold btn-sm">Join free</Link>
             </div>
           )}
