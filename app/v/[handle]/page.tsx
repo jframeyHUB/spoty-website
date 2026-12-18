@@ -7,6 +7,7 @@ import Avatar from '@/components/Avatar';
 import VoteBox from './VoteBox';
 import ReportButton from './ReportButton';
 import ShareLink from '@/components/ShareLink';
+import VoteQR from '@/components/VoteQR';
 import { countryName } from '@/lib/countries';
 import { ordinal, voteLink } from '@/lib/util';
 
@@ -35,8 +36,16 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   };
 }
 
-export default async function VotePage({ params }: { params: Promise<{ handle: string }> }) {
+const VOTE_NOTE: Record<string, [string, string]> = {
+  counted: ['alert-ok', 'Your vote is counted. Thank you!'],
+  already_voted: ['alert-ok', 'You had already voted for them this year. Thank you!'],
+  expired: ['alert-err', 'That link has expired. Vote again below and we will send you a new one.'],
+  voting_closed: ['alert-err', 'Voting for SPOTY 2027 has closed.']
+};
+
+export default async function VotePage({ params, searchParams }: { params: Promise<{ handle: string }>; searchParams: Promise<{ vote?: string }> }) {
   const { handle } = await params;
+  const note = VOTE_NOTE[(await searchParams).vote || ''];
   const [card, session] = await Promise.all([load(handle), getSession()]);
   if (!card) notFound();
   const { supabase, user, profile } = session;
@@ -70,13 +79,23 @@ export default async function VotePage({ params }: { params: Promise<{ handle: s
         </section>
 
         <aside className="stack">
+          {note ? <p className={`alert ${note[0]}`} role="status">{note[1]}</p> : null}
+          {note && note[0] === 'alert-ok' && !profile ? (
+            <div className="card card-pad stack" style={{ gap: 8 }}>
+              <p className="eyebrow">Are you in sales?</p>
+              <h2>Get your own vote link</h2>
+              <p className="muted small">Create your free SPOTY profile and climb the global, national and age leaderboards.</p>
+              <Link href="/login" className="btn btn-navy btn-block">Join SPOTY free</Link>
+            </div>
+          ) : null}
           {card.is_me ? (
             <div className="card card-pad stack">
               <p className="eyebrow">This is your vote page</p>
               <p className="muted small">Share this link. Anyone who opens it can vote for you.</p>
               <ShareLink url={voteLink(card.handle)} name={name} />
+              <VoteQR url={voteLink(card.handle)} name={name} />
             </div>
-          ) : (
+          ) : note && note[0] === 'alert-ok' ? null : (
             <VoteBox
               candidateId={card.id} firstName={card.first_name} handle={card.handle}
               signedIn={Boolean(user)} hasProfile={Boolean(profile)} alreadyVoted={card.i_voted}

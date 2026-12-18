@@ -10,13 +10,13 @@ import { ordinal, voteLink } from '@/lib/util';
 export const metadata = { title: 'Your profile' };
 export const dynamic = 'force-dynamic';
 
-type Received = { id: number; message: string | null; created_at: string; voter: { handle: string; first_name: string; last_name: string; photo_url: string | null; country: string } | null };
+type Received = { id: number; message: string | null; created_at: string; voter_name: string | null; voter: { handle: string; first_name: string; last_name: string; photo_url: string | null; country: string } | null };
 
 export default async function MyProfile() {
   const { supabase, profile } = await requireProfile('/profile');
   const [{ data: card }, { data: votes }] = await Promise.all([
     supabase.rpc('profile_card', { p_handle: profile.handle }),
-    supabase.from('votes').select('id, message, created_at, voter:profiles!votes_voter_id_fkey(handle, first_name, last_name, photo_url, country)')
+    supabase.from('votes').select('id, message, created_at, voter_name, voter:profiles!votes_voter_id_fkey(handle, first_name, last_name, photo_url, country)')
       .eq('candidate_id', profile.id).order('created_at', { ascending: false }).limit(100)
   ]);
   const c = card?.[0];
@@ -59,7 +59,7 @@ export default async function MyProfile() {
               <div key={v.id} className="note">
                 {v.voter ? <Avatar p={v.voter} size={40} /> : <span className="av" style={{ width: 40, height: 40 }}>★</span>}
                 <div style={{ flex: 1 }}>
-                  {v.voter ? <Link href={`/v/${v.voter.handle}`}><b>{v.voter.first_name} {v.voter.last_name}</b></Link> : <b>A supporter</b>}
+                  {v.voter ? <Link href={`/v/${v.voter.handle}`}><b>{v.voter.first_name} {v.voter.last_name}</b></Link> : <b>{v.voter_name || 'A supporter'} <span className="soft small" style={{ fontWeight: 400 }}>· voted by email</span></b>}
                   {v.message ? <p className="muted small" style={{ fontStyle: 'italic', marginTop: 2 }}>“{v.message}”</p> : null}
                 </div>
                 <span className="soft small">{new Date(v.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>

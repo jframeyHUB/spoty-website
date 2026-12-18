@@ -7,7 +7,7 @@ export const metadata = { title: 'Notifications' };
 export const dynamic = 'force-dynamic';
 
 type Note = {
-  id: number; type: string; data: { message?: string; text?: string }; read_at: string | null; created_at: string;
+  id: number; type: string; data: { message?: string; text?: string; name?: string; public?: boolean }; read_at: string | null; created_at: string;
   actor: { handle: string; first_name: string; last_name: string; photo_url: string | null; country: string } | null;
 };
 
@@ -34,7 +34,7 @@ export default async function Notifications() {
         <section className="card">
           <div className="card-head"><h1 style={{ fontSize: 20 }}>Notifications</h1></div>
           {notes.length === 0 ? <p className="empty">Nothing yet. When someone votes for you or asks for your vote, you'll see it here.</p> : notes.map((n) => {
-            const who = n.actor ? `${n.actor.first_name} ${n.actor.last_name}` : 'Someone';
+            const who = n.actor ? `${n.actor.first_name} ${n.actor.last_name}` : n.data?.name || 'Someone';
             return (
               <div key={n.id} className={`note${n.read_at ? '' : ' unread'}`}>
                 {n.actor ? <Avatar p={n.actor} size={44} /> : <span className="av" style={{ width: 44, height: 44 }}>★</span>}

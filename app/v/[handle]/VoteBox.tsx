@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { friendlyError } from '@/lib/util';
+import PublicVote from './PublicVote';
 
 export default function VoteBox({ candidateId, firstName, handle, signedIn, hasProfile, alreadyVoted }:
   { candidateId: string; firstName: string; handle: string; signedIn: boolean; hasProfile: boolean; alreadyVoted: boolean }) {
@@ -35,15 +36,7 @@ export default function VoteBox({ candidateId, firstName, handle, signedIn, hasP
 
   if (!signedIn || !hasProfile) {
     const next = encodeURIComponent(`/v/${handle}`);
-    return (
-      <div className="card card-pad stack" style={{ borderTop: '3px solid var(--gold)' }}>
-        <p className="eyebrow">Sales Person of the Year 2027</p>
-        <h2>Vote for {firstName}</h2>
-        <p className="muted small">Voting is free. Are you in sales too? Create your free profile and vote for as many salespeople as you like.</p>
-        <Link href={signedIn ? `/onboarding?next=${next}` : `/login?next=${next}`} className="btn btn-gold btn-block">{signedIn ? 'Finish your profile to vote' : 'Join free and vote'}</Link>
-        <div className="alert alert-info small">Not in sales? Free public voting, with just your email, opens very soon. Come back to this link to vote for {firstName}.</div>
-      </div>
-    );
+    return <PublicVote handle={handle} firstName={firstName} joinHref={signedIn ? `/onboarding?next=${next}` : `/login?next=${next}`} />;
   }
 
   return (

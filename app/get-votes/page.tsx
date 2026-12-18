@@ -1,6 +1,7 @@
 import { requireProfile } from '@/lib/supabase/server';
 import Shell from '@/components/Shell';
 import ShareLink from '@/components/ShareLink';
+import VoteQR from '@/components/VoteQR';
 import AskMembers from './AskMembers';
 import { voteLink } from '@/lib/util';
 
@@ -46,6 +47,10 @@ export default async function GetVotes() {
             <p className="eyebrow">Your votes</p>
             <div className="big-number">{votes || 0}</div>
             <a href="/profile" className="soft small">See who voted for you</a>
+          </div>
+          <div className="card card-pad stack">
+            <p className="eyebrow">Your QR code</p>
+            <VoteQR url={voteLink(profile.handle)} name={name} />
           </div>
           <div className="card card-pad stack">
             <p className="eyebrow">For LinkedIn</p>

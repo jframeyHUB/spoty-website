@@ -4,10 +4,11 @@
 - Email-code sign-in, 4-step profile set-up, LinkedIn-style photo editor (move, zoom, straighten, rotate)
 - Global / National / Age leaderboards (top 10 + your place), vote pages, free member votes with message (unlimited, one per member per year)
 - Vote requests (3 a day), notifications, profile, settings, admin panel, draft rules
+- Free public voting (no profile): first name + email + human check, "Confirm your vote" email, one vote per email per member per season (migration 0006)
+- Vote QR code on Get votes and your own vote page, with a downloadable branded QR card
 
 ## Next
-1. **Free public voting** (no profile needed): enter email on the vote page, Turnstile check, confirm link by email, vote counts (kind 'public_free', one per email per member per season). Same fake-email defences as the waitlist.
-   Needs: Resend Pro before launch (free plan is 100 emails a day).
+1. **Resend Pro** before launch: the free plan sends 100 emails a day, and every public vote is one email.
 2. **Supabase Pro** (stops the free-plan pausing, adds daily backups).
 
 ## Scheduled after free public voting + Supabase Pro (launch)

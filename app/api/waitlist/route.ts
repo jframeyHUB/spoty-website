@@ -6,67 +6,13 @@
 // Needs RESEND_API_KEY, RESEND_SEGMENT_ID and SUPABASE_SECRET_KEY.
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { promises as dns } from 'dns';
 import { alreadyEmail, confirmEmail, sendEmail, SITE } from '@/lib/email';
 import { addToMailingList } from '@/lib/resend-contact';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { EMAIL_RE, DISPOSABLE, isJunkName, domainTakesMail, humanCheck } from '@/lib/antibot';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const json = (body: object, status = 200) => NextResponse.json(body, { status });
 const FAIL = { ok: false, error: 'Something went wrong. Please try again.' };
-// Throwaway inbox services: people use these to dodge confirmation.
-const DISPOSABLE = new Set(('mailinator.com guerrillamail.com guerrillamail.net sharklasers.com grr.la 10minutemail.com 10minutemail.net temp-mail.org tempmail.com tempmail.net ' +
-  'tempmailo.com tempr.email yopmail.com yopmail.net getnada.com nada.email dispostable.com trashmail.com trashmail.de mailnesia.com maildrop.cc ' +
-  'throwawaymail.com fakeinbox.com emailondeck.com mintemail.com mohmal.com spamgourmet.com mailcatch.com moakt.com tmail.ws tmpmail.org tmpmail.net ' +
-  'burnermail.io inboxkitten.com mail.tm mailpoof.com 33mail.com discard.email spambox.us example.com example.org example.net test.com').split(' '));
-// Keyboard mash and placeholder names.
-const JUNK_NAME = /^(test|testing|asdf\w*|qwerty\w*|zxcv\w*|aaa+|xxx+|abc|abcd|none|na|n\/a|fake|name|first ?name|nobody|anon|anonymous|hello|hi|me|user|admin|[^a-z\u00c0-\u024f\u0400-\u04ff\u0600-\u06ff\u4e00-\u9fff]+)$/i;
-// Random strings from bots ("Hdzmaxr"): 4+ consonants in a row, after folding real letter pairs
-// (sch, ght, th, ch, tz, Polish rz/cz/sz…) into one sound, never happens in real names.
-const CLUSTERS = /sch|tch|ght|ch|sh|th|ph|ck|wr|kn|rz|cz|sz|tz|ll|nn|ss|tt|rr/g;
-const oddCluster = (n: string) => /[bcdfghjklmnpqrstvwxz]{4,}/.test(n.toLowerCase().replace(CLUSTERS, 'x'));
-const isJunkName = (n: string) => !!n && (JUNK_NAME.test(n) || /(.)\1{3,}/i.test(n) || oddCluster(n));
-
-// Does this domain actually receive email? Unknown domains are rejected; DNS hiccups let the sign-up through.
-async function domainTakesMail(domain: string) {
-  const timeout = new Promise<'timeout'>((r) => setTimeout(() => r('timeout'), 2500));
-  try {
-    const mx = await Promise.race([dns.resolveMx(domain), timeout]);
-    if (mx === 'timeout') return true;
-    return mx.some((m) => m.exchange && m.exchange !== '.');
-  } catch (e) {
-    const code = (e as NodeJS.ErrnoException).code;
-    if (code === 'ENODATA') { // no MX record: mail falls back to the A record
-      try { return (await dns.resolve4(domain)).length > 0; } catch { return false; }
-    }
-    return code !== 'ENOTFOUND';
-  }
-}
-
-// Cloudflare Turnstile check. Skipped until TURNSTILE_SECRET_KEY is set in Vercel.
-// Hard fail only when the pass is missing or forged (what bots send). A real pass that Cloudflare turns down
-// for an innocent reason (expired, used twice, Cloudflare hiccup) is let through: double opt-in still means
-// nothing reaches the mailing list until the person clicks the confirm link.
-const BOT_CODES = new Set(['missing-input-response', 'invalid-input-response']);
-async function humanCheck(token: string, ip: string): Promise<{ ok: boolean; code?: string }> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return { ok: true };
-  if (!token) return { ok: false, code: 'no-pass' };
-  try {
-    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST', body: new URLSearchParams({ secret, response: token, remoteip: ip })
-    });
-    const d = await r.json();
-    if (d.success) return { ok: true };
-    const codes: string[] = d['error-codes'] || [];
-    console.warn('Turnstile said no', codes.join(','));
-    if (codes.length && codes.every((c) => !BOT_CODES.has(c))) return { ok: true };
-    return { ok: false, code: codes[0] || 'rejected' };
-  } catch (e) {
-    console.error('Turnstile unreachable', e);
-    return { ok: true }; // never lock real people out because Cloudflare had a blip
-  }
-}
 
 const SIGNUPS_PER_HOUR = 20; // generous enough for a whole sales team on one office network
 
