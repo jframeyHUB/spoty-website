@@ -14,11 +14,10 @@ type Received = { id: number; message: string | null; created_at: string; voter:
 
 export default async function MyProfile() {
   const { supabase, profile } = await requireProfile('/profile');
-  const [{ data: card }, { data: votes }, { data: freeUsed }] = await Promise.all([
+  const [{ data: card }, { data: votes }] = await Promise.all([
     supabase.rpc('profile_card', { p_handle: profile.handle }),
     supabase.from('votes').select('id, message, created_at, voter:profiles!votes_voter_id_fkey(handle, first_name, last_name, photo_url, country)')
-      .eq('candidate_id', profile.id).order('created_at', { ascending: false }).limit(100),
-    supabase.rpc('free_vote_used')
+      .eq('candidate_id', profile.id).order('created_at', { ascending: false }).limit(100)
   ]);
   const c = card?.[0];
   const received = (votes || []) as unknown as Received[];
@@ -75,9 +74,9 @@ export default async function MyProfile() {
             <ShareLink url={voteLink(profile.handle)} name={name} />
           </div>
           <div className="card card-pad stack" style={{ gap: 6 }}>
-            <p className="eyebrow">Your free vote</p>
-            <p className="muted small">{freeUsed ? "You've used your free vote for 2027." : 'You have one free vote to give another member. Find someone who deserves it on the leaderboard.'}</p>
-            {!freeUsed ? <Link href="/leaderboard" className="btn btn-line btn-sm" style={{ width: 'fit-content' }}>Browse the leaderboard</Link> : null}
+            <p className="eyebrow">Voting is free</p>
+            <p className="muted small">Vote for as many members as you like, once each per year. Back the people who deserve it.</p>
+            <Link href="/leaderboard" className="btn btn-line btn-sm" style={{ width: 'fit-content' }}>Browse the leaderboard</Link>
           </div>
         </aside>
       </div>

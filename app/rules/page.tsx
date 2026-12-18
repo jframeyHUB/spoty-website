@@ -3,7 +3,7 @@ import Shell from '@/components/Shell';
 
 export const metadata = { title: 'Rules' };
 
-// Draft competition rules. To be reviewed by a solicitor before paid voting opens.
+// Draft competition rules. To be reviewed by a solicitor before launch.
 export default async function Rules() {
   const { profile } = await getSession();
   const S = ({ t, children }: { t: string; children: React.ReactNode }) => (
@@ -15,12 +15,12 @@ export default async function Rules() {
         <div>
           <p className="eyebrow">SPOTY 2027</p>
           <h1 style={{ fontSize: 28, marginTop: 4 }}>The rules</h1>
-          <p className="soft small" style={{ marginTop: 4 }}>Draft, November 2026. We'll tell members about any changes.</p>
+          <p className="soft small" style={{ marginTop: 4 }}>Draft, December 2026. We'll tell members about any changes.</p>
         </div>
         <S t="Who can take part"><p>Anyone aged 18 or over who works in sales, anywhere in the world. One profile per person, in your real name, with your real photo if you add one.</p></S>
         <S t="Voting">
-          <p>Anyone can vote for each salesperson once per SPOTY year. That includes paid votes.</p>
-          <p>Every member gets one free vote per year to give to another member. After that, a vote costs £0.99, or the local equivalent (US$0.99 in the USA and C$0.99 in Canada).</p>
+          <p><b>Voting is free.</b> Anyone can vote for each salesperson once per SPOTY year. Votes can't be bought.</p>
+          <p>Members can vote for as many other members as they like, once each. People who aren't members vote by confirming their email address.</p>
           <p>You can't vote for yourself. Members can ask up to 3 other members for a vote each day, and can share their vote link with anyone. Members voting for each other is allowed.</p>
           <p>Voting closes at midnight (UK time) on 31 December 2027.</p>
         </S>

@@ -40,11 +40,6 @@ export default async function VotePage({ params }: { params: Promise<{ handle: s
   const [card, session] = await Promise.all([load(handle), getSession()]);
   if (!card) notFound();
   const { supabase, user, profile } = session;
-  let freeUsed = false;
-  if (profile && !card.is_me) {
-    const { data } = await supabase.rpc('free_vote_used');
-    freeUsed = Boolean(data);
-  }
   const name = `${card.first_name} ${card.last_name}`;
   const { data: fm } = await supabase.from('profiles').select('founding_member, founding_number').eq('id', card.id).maybeSingle();
 
@@ -84,12 +79,12 @@ export default async function VotePage({ params }: { params: Promise<{ handle: s
           ) : (
             <VoteBox
               candidateId={card.id} firstName={card.first_name} handle={card.handle}
-              signedIn={Boolean(user)} hasProfile={Boolean(profile)} alreadyVoted={card.i_voted} freeUsed={freeUsed}
+              signedIn={Boolean(user)} hasProfile={Boolean(profile)} alreadyVoted={card.i_voted}
             />
           )}
           <div className="card card-pad small soft">
             <b style={{ color: 'var(--ink)' }}>How SPOTY voting works</b>
-            <p style={{ marginTop: 6 }}>Everyone can vote for each salesperson once a year. Members get one free vote to give; after that each vote is £0.99. Voting closes at midnight (UK time) on 31 December 2027.</p>
+            <p style={{ marginTop: 6 }}>Voting is free. Everyone can vote for each salesperson once a year. No payments, no buying votes. Voting closes at midnight (UK time) on 31 December 2027.</p>
           </div>
         </aside>
       </div>

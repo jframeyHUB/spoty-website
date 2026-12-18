@@ -37,7 +37,6 @@ export function friendlyError(message: string | undefined) {
     not_found: "We couldn't find that member.",
     self_vote: "You can't vote for yourself.",
     already_voted: "You've already voted for them this year.",
-    payment_required: "You've used your free vote. Paid votes (£0.99) are coming soon.",
     message_too_long: 'Messages can be up to 300 characters.',
     self_request: "You can't ask yourself for a vote.",
     already_requested: "You've already asked them this year.",

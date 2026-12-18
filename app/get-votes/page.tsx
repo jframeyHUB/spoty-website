@@ -23,7 +23,7 @@ export default async function GetVotes() {
             <div>
               <p className="eyebrow">Your vote link</p>
               <h1 style={{ fontSize: 24, marginTop: 4 }}>Sell me this vote.</h1>
-              <p className="muted" style={{ marginTop: 4 }}>Send this to the people who've seen you sell: clients, colleagues, your manager, friends and family. Anyone can vote for you once a year.</p>
+              <p className="muted" style={{ marginTop: 4 }}>Send this to the people who've seen you sell: clients, colleagues, your manager, friends and family. Anyone can vote for you once a year, and voting is free.</p>
             </div>
             <ShareLink url={voteLink(profile.handle)} name={name} />
           </section>
