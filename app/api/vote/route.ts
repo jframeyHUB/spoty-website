@@ -5,7 +5,7 @@
 import { NextResponse } from 'next/server';
 import { voteConfirmEmail, sendEmail } from '@/lib/email';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { EMAIL_RE, DISPOSABLE, isJunkName, domainTakesMail, humanCheck, ipKey } from '@/lib/antibot';
+import { EMAIL_RE, DISPOSABLE, isJunkName, domainTakesMail, humanCheck, ipKey, mailBudgetOk } from '@/lib/antibot';
 
 const json = (body: object, status = 200) => NextResponse.json(body, { status });
 // Until launch, voting is only open on preview links and locally (same switch as the app pages).
@@ -65,6 +65,7 @@ export async function POST(req: Request) {
     const { data: again } = await db.rpc('hit_rate_limit', { p_key: `vote-mail:${email}:${handle}`, p_limit: 1, p_window_seconds: 86400 });
     mayEmail = again !== false;
   }
+  if (mayEmail && !(await mailBudgetOk(db))) return json({ ok: false, error: "We're getting a lot of votes right now. Please try again in an hour." }, 503);
   if (mayEmail && row.token) {
     const candidate = [row.candidate_first_name, row.candidate_last_name].filter(Boolean).join(' ');
     try { await sendEmail(key, voteConfirmEmail(email, `${new URL(req.url).origin}/api/vote/confirm?t=${row.token}`, name, candidate)); }

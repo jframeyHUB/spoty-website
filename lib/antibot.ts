@@ -62,3 +62,14 @@ export function ipKey(req: Request, prefix = 'ip:') {
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   return prefix + crypto.createHash('sha256').update(ip + (process.env.SUPABASE_SECRET_KEY || '')).digest('hex').slice(0, 32);
 }
+
+// Site-wide email budget: a circuit breaker so nobody can use SPOTY to send thousands of emails,
+// even from many networks at once. Counts every confirm email (waitlist and votes) across the whole site.
+// Raise MAIL_PER_HOUR in Vercel when real traffic needs it (and the Resend plan allows it).
+type RpcClient = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown }> };
+export async function mailBudgetOk(db: RpcClient) {
+  const limit = Number(process.env.MAIL_PER_HOUR) || 150;
+  const { data } = await db.rpc('hit_rate_limit', { p_key: 'global:mail-hour', p_limit: limit, p_window_seconds: 3600 });
+  if (data === false) console.error(`Email budget reached: more than ${limit} emails this hour. Possible abuse. Sending paused until the hour resets.`);
+  return data !== false;
+}

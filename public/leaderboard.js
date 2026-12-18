@@ -4,7 +4,7 @@
 (function () {
   const FLAGS = { gb: 'United Kingdom', ng: 'Nigeria', sg: 'Singapore', it: 'Italy', es: 'Spain', de: 'Germany', ie: 'Ireland', in: 'India' };
   // People with a real (AI-generated) photo in /assets/people/<id>.jpg
-  const PHOTOS = new Set(['mei', 'daniel', 'nina', 'arjun']);
+  const PHOTOS = new Set(['mei', 'daniel', 'nina', 'arjun', 'mike']);
 
   // Illustrated stand-ins until real photos are added.
   // [skin, hairColour, hairStyle, background, shirt]

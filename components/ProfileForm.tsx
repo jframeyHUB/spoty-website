@@ -61,10 +61,11 @@ export default function ProfileForm({ userId, initial, mode, next = '/leaderboar
   async function uploadPhoto(blob: Blob) {
     setUploading(true);
     try {
-      const path = `${userId}/avatar-${Date.now()}.jpg`;
-      const { error } = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+      // One photo per member, always replaced (the database only allows <your id>/avatar.jpg, up to 1 MB; a 512px photo is about 100 KB).
+      const path = `${userId}/avatar.jpg`;
+      const { error } = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' });
       if (error) throw error;
-      set('photo_url', supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl);
+      set('photo_url', `${supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`);
       setEditing(null);
     } catch {
       setError("We couldn't upload that photo. Please try another.");

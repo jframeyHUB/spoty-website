@@ -52,60 +52,60 @@ export default async function VotePage({ params, searchParams }: { params: Promi
   const name = `${card.first_name} ${card.last_name}`;
   const { data: fm } = await supabase.from('profiles').select('founding_member, founding_number').eq('id', card.id).maybeSingle();
 
+  const voted = note && note[0] === 'alert-ok';
+  const where = card.country === 'GB' ? 'the UK' : countryName(card.country);
+
   return (
     <Shell profile={profile}>
-      <div className="grid-2">
-        <section className="card">
-          <div className="prof-hero" />
-          <div className="prof-body">
-            <div className="row spread" style={{ alignItems: 'flex-end' }}>
-              <span className="prof-av"><Avatar p={card} size={104} /></span>
-              <div className="row" style={{ gap: 8 }}>
-                {card.is_me ? <Link href="/profile/edit" className="btn btn-line btn-sm">Edit profile</Link> : null}
-                {profile && !card.is_me ? <ReportButton profileId={card.id} name={name} /> : null}
-              </div>
-            </div>
-            <h1 style={{ fontSize: 26, marginTop: 10 }}>{name}{card.pronouns ? <span className="soft" style={{ fontSize: 15, fontWeight: 400 }}> ({card.pronouns})</span> : null}</h1>
-            {fm?.founding_member ? <p style={{ marginTop: 4 }}><span className="fm-badge">★ Founding Member{fm.founding_number ? ` #${String(fm.founding_number).padStart(3, '0')}` : ''} · 2027</span></p> : null}
-            <p className="muted">{[card.job_title, card.company].filter(Boolean).join(' at ')}</p>
-            <p className="soft">{[card.profession, card.area, countryName(card.country), card.age ? `${card.age} years old` : null].filter(Boolean).join(' · ')}</p>
-            {card.bio ? <p style={{ marginTop: 12 }}>{card.bio}</p> : null}
+      <div className="vc-wrap">
+        {card.is_me ? (
+          <div className="vc-qr">
+            <p className="eyebrow">This is your vote page</p>
+            <VoteQR url={voteLink(card.handle)} name={name} />
           </div>
-          <div className="stats">
+        ) : null}
+        {note ? <p className={`alert ${note[0]}`} role="status">{note[1]}</p> : null}
+
+        <article className="vc-card">
+          <div className="vc-banner"><span>Sales Person of the Year 2027</span></div>
+          <div className="vc-body">
+            <span className="vc-av"><Avatar p={card} size={112} /></span>
+            <h1>{name}{card.pronouns ? <span className="vc-pronouns"> ({card.pronouns})</span> : null}</h1>
+            {fm?.founding_member ? <p><span className="fm-badge">★ Founding Member{fm.founding_number ? ` #${String(fm.founding_number).padStart(3, '0')}` : ''}</span></p> : null}
+            {card.job_title || card.company ? <p className="vc-role">{[card.job_title, card.company].filter(Boolean).join(' · ')}</p> : null}
+            <p className="soft small">{[card.profession, card.area, countryName(card.country), card.age ? `${card.age} years old` : null].filter(Boolean).join(' · ')}</p>
+            {card.bio ? <p className="vc-bio">“{card.bio}”</p> : null}
+          </div>
+          <div className="vc-stats">
             <div><b>{Number(card.votes).toLocaleString('en-GB')}</b><span>Votes</span></div>
             <div><b>{ordinal(Number(card.global_rank))}</b><span>In the world</span></div>
-            <div><b>{ordinal(Number(card.national_rank))}</b><span>In {card.country === 'GB' ? 'the UK' : countryName(card.country)}</span></div>
+            <div><b>{ordinal(Number(card.national_rank))}</b><span>In {where}</span></div>
           </div>
-        </section>
+          <div className="vc-foot">
+            {card.is_me ? (
+              <div className="stack" style={{ gap: 10 }}>
+                <ShareLink url={voteLink(card.handle)} name={name} />
+                <Link href="/profile/edit" className="btn btn-line btn-sm" style={{ alignSelf: 'center' }}>Edit profile</Link>
+              </div>
+            ) : voted ? (
+              <div className="vc-done">
+                <span className="vc-tick" aria-hidden="true">✓</span>
+                <h2>Thanks for backing {card.first_name}</h2>
+                {!profile ? <><p className="muted small">In sales? Create your free profile and get your own vote link.</p><Link href="/login" className="btn btn-navy btn-block">Join SPOTY free</Link></> : null}
+              </div>
+            ) : (
+              <VoteBox
+                candidateId={card.id} firstName={card.first_name} handle={card.handle}
+                signedIn={Boolean(user)} hasProfile={Boolean(profile)} alreadyVoted={card.i_voted}
+              />
+            )}
+          </div>
+        </article>
 
-        <aside className="stack">
-          {note ? <p className={`alert ${note[0]}`} role="status">{note[1]}</p> : null}
-          {note && note[0] === 'alert-ok' && !profile ? (
-            <div className="card card-pad stack" style={{ gap: 8 }}>
-              <p className="eyebrow">Are you in sales?</p>
-              <h2>Get your own vote link</h2>
-              <p className="muted small">Create your free SPOTY profile and climb the global, national and age leaderboards.</p>
-              <Link href="/login" className="btn btn-navy btn-block">Join SPOTY free</Link>
-            </div>
-          ) : null}
-          {card.is_me ? (
-            <div className="card card-pad stack">
-              <p className="eyebrow">This is your vote page</p>
-              <p className="muted small">Share this link. Anyone who opens it can vote for you.</p>
-              <ShareLink url={voteLink(card.handle)} name={name} />
-              <VoteQR url={voteLink(card.handle)} name={name} />
-            </div>
-          ) : note && note[0] === 'alert-ok' ? null : (
-            <VoteBox
-              candidateId={card.id} firstName={card.first_name} handle={card.handle}
-              signedIn={Boolean(user)} hasProfile={Boolean(profile)} alreadyVoted={card.i_voted}
-            />
-          )}
-          <div className="card card-pad small soft">
-            <b style={{ color: 'var(--ink)' }}>How SPOTY voting works</b>
-            <p style={{ marginTop: 6 }}>Voting is free. Everyone can vote for each salesperson once a year. No payments, no buying votes. Voting closes at midnight (UK time) on 31 December 2027.</p>
-          </div>
-        </aside>
+        <p className="vc-note soft small">
+          SPOTY is the global awards for salespeople, decided by votes. Voting is free and closes at midnight (UK time) on 31 December 2027.
+          {profile && !card.is_me ? <> <ReportButton profileId={card.id} name={name} /></> : null}
+        </p>
       </div>
     </Shell>
   );

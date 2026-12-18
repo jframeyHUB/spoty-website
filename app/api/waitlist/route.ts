@@ -9,7 +9,7 @@ import crypto from 'crypto';
 import { alreadyEmail, confirmEmail, sendEmail, SITE } from '@/lib/email';
 import { addToMailingList } from '@/lib/resend-contact';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { EMAIL_RE, DISPOSABLE, isJunkName, domainTakesMail, humanCheck } from '@/lib/antibot';
+import { EMAIL_RE, DISPOSABLE, isJunkName, domainTakesMail, humanCheck, mailBudgetOk } from '@/lib/antibot';
 
 const json = (body: object, status = 200) => NextResponse.json(body, { status });
 const FAIL = { ok: false, error: 'Something went wrong. Please try again.' };
@@ -79,6 +79,7 @@ export async function POST(req: Request) {
       mayEmail = allowed !== false;
     }
     const mails: object[] = [];
+    if (mails.length === 0 && mayEmail && db && !(await mailBudgetOk(db))) return json({ ok: false, error: "We're getting a lot of sign-ups right now. Please try again in an hour." }, 503);
     if (!joined.confirmed) {
       if (mayEmail && confirmUrl) mails.push(confirmEmail(email, confirmUrl, joined.first_name || firstName || null));
     } else {

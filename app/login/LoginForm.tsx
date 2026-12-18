@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { useHuman } from '@/lib/human';
 
 export default function LoginForm() {
   const params = useSearchParams();
@@ -12,6 +13,8 @@ export default function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [agree, setAgree] = useState(false);
+  // Cloudflare human check: Supabase refuses to send a code without a pass once CAPTCHA protection is on.
+  const human = useHuman();
 
   async function sendCode(e?: React.FormEvent) {
     e?.preventDefault();
@@ -19,12 +22,15 @@ export default function LoginForm() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Please enter a valid email address.');
     if (!agree) return setError('Please confirm you are 18 or over and agree to the rules.');
     setBusy(true);
-    const { error } = await supabaseBrowser().auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+    const captchaToken = (await human.token()) || undefined;
+    const { error } = await supabaseBrowser().auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true, captchaToken } });
+    human.reset(); // each pass works once
     setBusy(false);
     if (error) {
       console.error('Send code error', error.status, error.message);
-      const wait = error.message.match(/after (d+) seconds?/);
+      const wait = error.message.match(/after (\d+) seconds?/);
       if (wait) return setError(`For security, you can ask for a new code once a minute. Please wait ${wait[1]} seconds, then try again. Your last code still works.`);
+      if (/captcha/i.test(error.message)) return setError("We couldn't check you're human. Please refresh the page and try again.");
       if (/rate|too many/i.test(error.message)) return setError('Too many codes requested. Please wait a few minutes, or use the code we already sent.');
       return setError("We couldn't send your code. Please try again in a minute.");
     }
@@ -52,6 +58,7 @@ export default function LoginForm() {
   return (
     <div className="auth-card">
       <a href="/" aria-label="SPOTY home" className="auth-brand"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY, Sales Person of the Year" width={254} height={72} /></a>
+      <div ref={human.box} />
       {stage === 'email' ? (
         <form onSubmit={sendCode} className="stack" style={{ marginTop: 22 }}>
           <div>
