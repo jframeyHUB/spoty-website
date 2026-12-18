@@ -54,7 +54,7 @@ export default function ProfileForm({ userId, initial, mode, next = '/leaderboar
     if (!file) return;
     setError('');
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setError('Please choose a JPG, PNG or WebP photo.');
-    if (file.size > 20 * 1024 * 1024) return setError('That photo is over 20 MB. Please choose a smaller one.');
+    if (file.size > 8 * 1024 * 1024) return setError('That photo is over 8 MB. Please choose a smaller one.');
     setEditing(file);
   }
 
