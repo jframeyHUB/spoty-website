@@ -58,7 +58,6 @@ export default function LoginForm() {
   return (
     <div className="auth-card">
       <a href="/" aria-label="SPOTY home" className="auth-brand"><img src="/assets/spoty-logo-horizontal.svg" alt="SPOTY, Sales Person of the Year" width={254} height={72} /></a>
-      <div ref={human.box} />
       {stage === 'email' ? (
         <form onSubmit={sendCode} className="stack" style={{ marginTop: 22 }}>
           <div>
@@ -95,6 +94,8 @@ export default function LoginForm() {
           </div>
         </form>
       )}
+      {/* Cloudflare human check: invisible for most people; shows a tick box only when Cloudflare is unsure. */}
+      <div ref={human.box} style={{ marginTop: 12 }} />
     </div>
   );
 }
