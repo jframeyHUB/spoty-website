@@ -48,7 +48,9 @@ export async function humanCheck(token: string, ip: string): Promise<{ ok: boole
     const d = await r.json();
     if (d.success) return { ok: true };
     const codes: string[] = d['error-codes'] || [];
-    console.warn('Turnstile said no', codes.join(','));
+    // A wrong or missing secret means the check is NOT protecting anything: shout about it in the logs.
+    if (codes.some((c) => c.includes('secret'))) console.error('TURNSTILE MISCONFIGURED: the TURNSTILE_SECRET_KEY in Vercel does not match the Cloudflare widget. Bots are not being blocked.', codes.join(','));
+    else console.warn('Turnstile said no', codes.join(','));
     if (codes.length && codes.every((c) => !BOT_CODES.has(c))) return { ok: true };
     return { ok: false, code: codes[0] || 'rejected' };
   } catch (e) {
